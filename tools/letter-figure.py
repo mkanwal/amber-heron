@@ -268,7 +268,100 @@ def study_grow(seed=11):
     return pen.svg()
 
 
-STUDIES = {'grow': study_grow}
+def shift(pts, dx, dy):
+    return [(x + dx, y + dy) for x, y in pts]
+
+
+def study_protect(seed=23):
+    """More for people, less for machines: the person stands tall; the wings lie folded on the ground."""
+    pen = Pen(seed)
+    J = {
+        'head': (171, 50), 'tilt': 0.04, 'neck': (170, 73),
+        'shl': (137, 89), 'shr': (203, 89),
+        'ell': (128, 134), 'wrl': (133, 176), 'elr': (213, 133), 'wrr': (209, 175),
+        'waistl': (147, 140), 'waistr': (194, 140),
+        'hipl': (148, 164), 'hipr': (193, 164),
+        'knl': (154, 224), 'anl': (153, 284), 'toel': (140, 300),
+        'knr': (189, 224), 'anr': (190, 284), 'toer': (204, 300),
+    }
+    person(pen, J, s=1.08)
+    # ground
+    pen.line([(60, 303), (150, 300), (290, 303), (425, 299)], 1.3, 0.75)
+    pen.hatch([(128, 305), (172, 307), (222, 305)], 28, 13, 3.2, 0.7, 0.4)
+    # the folded wings, laid down like a closed fan: ribs gathered at the joint, skin slack between them
+    joint = (268, 290)
+    ends = [(408, 246), (418, 262), (422, 278), (420, 292)]
+    pen.line([(246, 296), joint, (340, 266), ends[0]], 2.1, 0.9)
+    for e in ends[1:]:
+        pen.line([joint, ((joint[0] + e[0]) / 2, (joint[1] + e[1]) / 2 - 4), e], 1.2)
+    for a, b in zip(ends, ends[1:]):
+        pen.line([a, ((a[0] + b[0]) / 2 - 9, (a[1] + b[1]) / 2), b], 1.0, 0.75)
+    ring = [(joint[0] + math.cos(k / 8 * math.tau) * 4.2, joint[1] + math.sin(k / 8 * math.tau) * 4.2) for k in range(9)]
+    pen.line(ring, 1.0)
+    pen.hatch([joint, (345, 280), (420, 286)], 38, 9, 4.2, 0.6, 0.33)
+    # second wing behind it, and a loose cord
+    pen.line([(258, 292), (330, 258), (396, 236)], 1.3, 0.6)
+    pen.line([(300, 276), (350, 262), (402, 250)], 0.9, 0.5)
+    pen.line([(246, 296), (236, 300), (240, 290), (228, 296), (222, 302)], 0.9, 0.6)
+    pen.hatch([(262, 301), (340, 303), (420, 300)], 28, 8, 4.0, 0.6, 0.3)
+    return pen.svg()
+
+
+def study_handover(seed=37):
+    """Less for people, more for machines: the machine flies on alone; the person sits below and watches."""
+    pen = Pen(seed)
+    cx, dx, dy = 255, 35, -10
+    S, W = (205 + dx, 88 + dy), (120 + dx, 46 + dy)
+    tips = shift([(28, 36), (16, 96), (42, 150), (90, 184)], dx, dy)
+    inner = ((172 + dx, 71 + dy), (142 + dx, 200 + dy))
+    attach = (203 + dx, 152 + dy)
+    wing(pen, S, W, tips, inner, attach)
+    wing(pen, S, W, tips, inner, attach, flip=cx)
+    # the empty harness: a yoke between the wings, a hoop where the body was, straps hanging loose
+    pen.line([S, (cx, 84), mirror([S], cx)[0]], 1.8)
+    # where the person hung: two cords down to a bare bar, straps swinging loose
+    pen.line([(cx - 17, 88), (cx - 16, 128), (cx - 15, 162)], 1.1, 0.8)
+    pen.line([(cx + 17, 88), (cx + 16, 126), (cx + 15, 160)], 1.1, 0.8)
+    pen.line([(cx - 24, 163), (cx, 161), (cx + 24, 162)], 1.8)
+    pen.line([(cx - 9, 163), (cx - 14, 184), (cx - 7, 200)], 0.9, 0.65)
+    pen.line([(cx + 8, 162), (cx + 15, 180), (cx + 11, 194)], 0.9, 0.65)
+    pen.line([(attach[0], attach[1]), (cx - 16, 132)], 0.9, 0.55)
+    pen.line([mirror([attach], cx)[0], (cx + 16, 130)], 0.9, 0.55)
+    # rising air under the machine
+    for x, y, L in [(190, 232, 16), (212, 250, 12), (300, 236, 15), (322, 252, 11)]:
+        pen.stroke([(x, y), (x + 1, y - L)], 0.8, 0.4, 0.3)
+    # the person, small, sitting on the ground with arms on knees, head tipped back to watch
+    J = {
+        'head': (72, 243), 'tilt': 0.32, 'neck': (68, 257),
+        'shl': (50, 264), 'shr': (86, 264),
+        'ell': (45, 283), 'wrl': (54, 290), 'elr': (91, 283), 'wrr': (82, 290),
+        'waistl': (58, 286), 'waistr': (78, 286),
+        'hipl': (57, 300), 'hipr': (79, 300),
+        'knl': (50, 281), 'anl': (51, 315), 'toel': (42, 321),
+        'knr': (86, 281), 'anr': (85, 315), 'toer': (94, 321),
+    }
+    person(pen, J, s=0.6)
+    pen.line([(8, 322), (70, 320), (150, 323), (216, 320)], 1.2, 0.7)
+    pen.hatch([(40, 324), (70, 325), (104, 324)], 28, 9, 3.2, 0.6, 0.38)
+    # the line of sight, barely there
+    pen.faint([(84, 236), (140, 196), (196, 160)], 0.6, 0.22)
+    return pen.svg()
+
+
+def study_neither(seed=41):
+    """Less for both: a sketch begun and abandoned."""
+    pen = Pen(seed)
+    arc = [(205 + math.cos(a) * 30, 150 + math.sin(a) * 38) for a in [k / 10 * 4.2 - 2.6 for k in range(11)]]
+    pen.faint(arc, 0.9, 0.3)
+    pen.faint([(204, 190), (202, 236), (206, 268)], 0.8, 0.26)
+    pen.faint([(176, 204), (204, 198), (236, 206)], 0.8, 0.24)
+    pen.faint([(150, 296), (220, 293), (300, 297)], 0.8, 0.24)
+    for k in range(5):
+        pen.stroke([(238 + k * 7, 128 + k * 3), (262 + k * 7, 170 + k * 3)], 0.7, 0.22, 0.3)
+    return pen.svg()
+
+
+STUDIES = {'protect': study_protect, 'grow': study_grow, 'handover': study_handover, 'neither': study_neither}
 
 
 # ------------------------------------------------------------------ the sheet
@@ -322,13 +415,21 @@ def figure(only=None):
         label('axis', 'more ambition for machines', 99.5, 51, -1.5, 'right'),
         label('axis', 'less', 1.2, 51, 2),
     ]
-    if not only or 'grow' in only:
-        labels += [label('name', 'Grow people', 76, 37.2, -2.5, 'center'),
-                   label('note', 'use machines to make people more capable', 76, 42.2, -1.5, 'center', 'text-align:center;width:27rem')]
+    words = {
+        'protect': ('Protect people', 'keep people at the centre, be wary of machines', 26, 37.2, 2),
+        'grow': ('Grow people', 'use machines to make people more capable', 76, 37.2, -2.5),
+        'handover': ('Hand over', 'let machines take the future from here', 76, 87.4, -1.5),
+    }
+    for key, (name, note, x, y, rot) in words.items():
+        if not only or key in only:
+            labels += [label('name', name, x, y, rot, 'center'),
+                       label('note', note, x, y + 5, rot + 1, 'center', 'text-align:center;width:27rem')]
     return ('<!-- notebook-sketch:start -->'
             f'<style>{CSS}</style>'
-            '<figure class="nb-sketch" role="group" aria-label="Three views of the future, drawn on two crossing lines: '
-            'ambition for people, from less to more, and ambition for machines, from less to more.">'
+            '<figure class="nb-sketch" role="group" aria-label="Three views of the future, sketched on two crossing lines: ambition for people, from less to more, '
+            'and ambition for machines, from less to more. Top left, a person stands tall with the flying machine folded on the ground. '
+            'Top right, the person wears the wings and lifts off. Bottom right, the machine flies alone while the person sits and watches. '
+            'Bottom left is left almost empty.">'
             + svg + ''.join(labels) + '</figure><!-- notebook-sketch:end -->')
 
 
