@@ -3,7 +3,7 @@ import { neostandard, plugins, resolveIgnoresFromGitignore } from 'neostandard'
 import astro from 'eslint-plugin-astro'
 
 export default [
-  globalIgnores([...resolveIgnoresFromGitignore(), 'example/']),
+  globalIgnores([...resolveIgnoresFromGitignore(), 'example/', 'public/letter/']),
   ...neostandard({
     ts: true,
     noStyle: true
