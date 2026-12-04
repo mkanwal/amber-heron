@@ -1,0 +1,245 @@
+---
+interface Props {
+  group: string
+  id: string
+  title: string
+  description?: string
+  path?: string
+  code?: string
+}
+
+const { group, id, title, description, path, code } = Astro.props
+---
+
+<section class="component-demo-section" id={id}>
+  <header class:list={['component-demo-section__header', (path || code) && 'component-demo-section__header--aside']}>
+    <div class="component-demo-section__intro">
+      <a class="component-demo-section__group" href={`#${group}`}>
+        #{group}
+      </a>
+
+      <h2 class="component-demo-section__title">
+        <a href={`#${id}`}>{title}</a>
+      </h2>
+
+      {description && <p class="component-demo-section__description" set:html={description} />}
+    </div>
+
+    {(path || code) && (
+      <div class="component-demo-section__aside">
+        {path && (
+          <div class="component-demo-section__part">
+            <h3 class="component-demo-section__label">File</h3>
+
+            <p class="component-demo-section__path">
+              <code>{path}</code>
+            </p>
+          </div>
+        )}
+
+        {code && (
+          <div class="component-demo-section__part" data-demo-code>
+            <div class="component-demo-section__bar">
+              <h3 class="component-demo-section__label">Usage</h3>
+
+              <button class="component-demo-section__copy" type="button" aria-live="polite" data-demo-copy>
+                Copy
+              </button>
+            </div>
+
+            <pre class="component-demo-section__code"><code>{code}</code></pre>
+          </div>
+        )}
+      </div>
+    )}
+  </header>
+
+  <div class="component-demo-section__body">
+    <slot>
+      <p class="component-demo-section__empty">Nothing here yet.</p>
+    </slot>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demo-code]').forEach((panel) => {
+    const button = panel.querySelector<HTMLButtonElement>('[data-demo-copy]')
+    const code = panel.querySelector('code')
+
+    const showLabel = (label: string) => {
+      if (!button) {
+        return
+      }
+
+      button.textContent = label
+
+      setTimeout(() => {
+        button.textContent = 'Copy'
+      }, 2000)
+    }
+
+    button?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code?.textContent ?? '')
+        showLabel('Copied')
+      } catch {
+        if (code) {
+          window.getSelection()?.selectAllChildren(code)
+        }
+
+        showLabel('Selected')
+      }
+    })
+  })
+</script>
+
+<style lang="scss">
+  .component-demo-section {
+    scroll-margin-top: 4rem;
+    padding: 6rem 0;
+    border-top: 0.1rem solid var(--color-pink-light);
+
+    &__header {
+      display: grid;
+      gap: 2.4rem;
+      margin-bottom: 4rem;
+      padding: 2.4rem;
+      background-color: var(--color-white);
+      border: 0.1rem solid var(--color-pink-light);
+
+      &--aside {
+        @include up(lg) {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          align-items: start;
+        }
+      }
+    }
+
+    &__intro {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    &__aside {
+      display: flex;
+      flex-direction: column;
+      gap: 2.4rem;
+      min-width: 0;
+    }
+
+    &__part {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    &__bar {
+      display: flex;
+      gap: 1.6rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    &__label {
+      @extend %text-caption;
+
+      margin: 0;
+      color: var(--color-charcoal);
+      font-size: 1.4rem;
+    }
+
+    &__code {
+      margin: 0;
+      padding: 1.6rem;
+      color: var(--color-cosmic-latte);
+      font-size: 1.3rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background-color: var(--color-charcoal);
+    }
+
+    &__copy {
+      @extend %font-secondary;
+      @extend %outline;
+
+      padding: 0.4rem 1rem;
+      color: var(--color-charcoal);
+      font-size: 1.2rem;
+      letter-spacing: 0.1em;
+      text-transform: lowercase;
+      cursor: pointer;
+      background-color: transparent;
+      border: 0.1rem solid currentcolor;
+
+      &:hover {
+        color: var(--color-cosmic-latte);
+        background-color: var(--color-charcoal);
+      }
+    }
+
+    &__group {
+      @extend %text-caption;
+
+      font-size: 1.4rem;
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.4rem;
+      color: var(--color-charcoal);
+      text-decoration: none;
+    }
+
+    &__title {
+      @extend %text-h2;
+
+      margin: 0;
+
+      a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    &__description {
+      @extend %text-lg;
+
+      max-width: 80rem;
+      margin: 0;
+      text-wrap: balance;
+
+      @include down(md) {
+        text-wrap: pretty;
+      }
+
+      :global(code) {
+        font-size: 0.85em;
+      }
+    }
+
+    &__path {
+      @extend %text-md;
+
+      margin: 0;
+
+      code {
+        font-size: 0.9em;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    &__empty {
+      @extend %text-lg;
+
+      margin: 0;
+      font-style: italic;
+      opacity: 0.75;
+    }
+  }
+</style>

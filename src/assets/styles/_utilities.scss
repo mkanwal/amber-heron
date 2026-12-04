@@ -1,0 +1,213 @@
+@use 'mixins' as *;
+@use 'modifiers';
+
+.-container-full {
+  @extend %container-full;
+}
+
+.-container-xxl {
+  @extend %container-xxl;
+}
+
+.-container-xl {
+  @extend %container-xl;
+}
+
+.-container-lg {
+  @extend %container-lg;
+}
+
+.-container-md {
+  @extend %container-md;
+}
+
+.-container-sm {
+  @extend %container-sm;
+}
+
+.-wrapper {
+  @extend %container-xxl;
+}
+
+.-wrapper-full {
+  @extend %container-full;
+}
+
+.-font-primary {
+  @extend %font-primary;
+}
+
+.-font-secondary {
+  @extend %font-secondary;
+}
+
+.-text-h1 {
+  @extend %text-h1;
+}
+
+.-text-h2 {
+  @extend %text-h2;
+}
+
+.-text-h3 {
+  @extend %text-h3;
+}
+
+.-text-h4 {
+  @extend %text-h4;
+}
+
+.-text-h5 {
+  @extend %text-h5;
+}
+
+.-text-h6 {
+  @extend %text-h6;
+}
+
+.-text-xl {
+  @extend %text-xl;
+}
+
+.-text-lg {
+  @extend %text-lg;
+}
+
+.-text-md {
+  @extend %text-md;
+}
+
+.-text-sm {
+  @extend %text-sm;
+}
+
+.-text-xs {
+  @extend %text-xs;
+}
+
+.-text-label {
+  @extend %text-label;
+}
+
+.-text-caption {
+  @extend %text-caption;
+}
+
+.-radius-full {
+  @extend %radius-full;
+}
+
+.-radius-xxl {
+  @extend %radius-xxl;
+}
+
+.-radius-xl {
+  @extend %radius-xl;
+}
+
+.-radius-lg {
+  @extend %radius-lg;
+}
+
+.-radius-md {
+  @extend %radius-md;
+}
+
+.-radius-sm {
+  @extend %radius-sm;
+}
+
+.-noscroll {
+  overflow: hidden;
+  height: 100dvh;
+}
+
+.-noscrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.prose {
+  @include prose('h1') {
+    @extend %text-h1;
+
+    margin-bottom: 1rem;
+  }
+
+  @include prose('h2') {
+    @extend %text-h2;
+
+    margin-bottom: 1rem;
+  }
+
+  @include prose('h3') {
+    @extend %text-h3;
+
+    margin-bottom: 1rem;
+  }
+
+  @include prose('h4') {
+    @extend %text-h4;
+
+    margin-bottom: 1rem;
+  }
+
+  @include prose('h5') {
+    @extend %text-h5;
+
+    margin-bottom: 1rem;
+  }
+
+  @include prose('h6') {
+    @extend %text-h6;
+
+    margin-bottom: 1rem;
+  }
+
+  @include prose('p') {
+    @extend %text-md;
+
+    margin-bottom: 2.5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  @include prose('ul, ol') {
+    margin: 2.5rem 0;
+    padding: 0 0 0 2.5rem;
+
+    @include up(md) {
+      padding: 0 0 0 3rem;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  @include prose('li') {
+    @extend %text-md;
+
+    margin-bottom: 2.5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  @include prose('a') {
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

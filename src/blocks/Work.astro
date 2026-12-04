@@ -1,0 +1,267 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { getEntry, render } from 'astro:content'
+import { Image } from 'astro:assets'
+import Separator from '../components/Separator.astro'
+
+interface Props extends HTMLAttributes<'section'> {
+  heading: string
+  work: string[]
+}
+
+const { heading, work, class: className, ...attributes } = Astro.props
+
+const site = Astro.site ?? Astro.url
+
+const formatTitle = (title: string) =>
+  title
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/[*_]([^*_]+)[*_]/g, '<em>$1</em>')
+    .replace(/\s*\n\s*/g, ' <br>')
+
+const entries = await Promise.all(
+  work.map(async (id) => {
+    const entry = await getEntry('work', id)
+
+    if (!entry) {
+      throw new Error(`Work: no item with the ID "${id}" in src/content/work`)
+    }
+
+    const { Content } = await render(entry)
+
+    const external = new URL(entry.data.url).origin !== new URL(site).origin
+
+    return {
+      id: entry.id,
+      title: formatTitle(entry.data.title),
+      image: entry.data.image,
+      label: entry.data.label,
+      url: entry.data.url,
+      external,
+      Content
+    }
+  })
+)
+---
+
+<section class:list={['block-work', className]} {...attributes}>
+  <Separator label={heading} />
+
+  <ul class="block-work__list">
+    {entries.map((item) => (
+      <li class="block-work__card">
+        <div class="block-work__media">
+          <Image
+            class="block-work__image"
+            src={item.image.src}
+            alt={item.image.alt}
+            widths={[400, 750, 1000]}
+            sizes="(min-width: 1024px) 37.4rem, 100vw"
+          />
+        </div>
+
+        <div class="block-work__content">
+          <div class="block-work__text">
+            <h3 class="block-work__title" id={`work-${item.id}`} set:html={item.title} />
+
+            <div class="block-work__summary">
+              <item.Content />
+            </div>
+          </div>
+
+          <a
+            class="block-work__link"
+            href={item.url}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
+            aria-describedby={`work-${item.id}`}
+          >
+            {item.label}
+          </a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style lang="scss">
+  .block-work {
+    display: flex;
+    flex-direction: column;
+    gap: 8rem;
+    width: 100%;
+    max-width: 116rem;
+    margin: 0 auto;
+
+    @include down(sm) {
+      gap: 4rem;
+      padding: 0 1.3rem;
+    }
+
+    &__list {
+      display: flex;
+      flex-direction: column;
+      gap: 4rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @include down(sm) {
+        gap: 2rem;
+      }
+    }
+
+    &__card {
+      position: relative;
+      display: grid;
+      background-color: var(--color-cosmic-latte);
+      border: 0.1rem solid var(--color-pink-light);
+      transition: background-color 0.2s ease;
+
+      @include up(lg) {
+        grid-template-columns: 37.4rem minmax(0, 1fr);
+        min-height: 34.9rem;
+      }
+
+      &:hover,
+      &:has(.block-work__link:focus-visible) {
+        background-color: color-mix(in srgb, var(--color-green-light) 45%, var(--color-cosmic-latte));
+      }
+
+      &:has(.block-work__link:focus-visible) {
+        outline: 0.1rem dashed var(--outline-color, var(--color-charcoal));
+        outline-offset: 0.25rem;
+      }
+    }
+
+    &__media {
+      position: relative;
+      aspect-ratio: 417 / 290;
+      overflow: hidden;
+      background-color: var(--color-cosmic-latte);
+      border-bottom: 0.1rem solid var(--color-pink-light);
+
+      @include up(lg) {
+        aspect-ratio: auto;
+        border-right: 0.1rem solid var(--color-pink-light);
+        border-bottom: 0;
+      }
+    }
+
+    &__image {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: darken;
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 1.5rem;
+
+      @include up(lg) {
+        max-width: 78.4rem;
+        padding: 3.7rem 4.6rem;
+      }
+    }
+
+    &__text {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+
+      @include up(lg) {
+        gap: 2rem;
+      }
+    }
+
+    &__title {
+      @extend %font-primary;
+
+      margin: 0;
+      color: var(--color-pink-dark);
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1.2;
+
+      @include up(lg) {
+        font-size: 3.2rem;
+      }
+
+      :global(em) {
+        font-style: oblique;
+      }
+
+      :global(br) {
+        @include down(lg) {
+          display: none;
+        }
+      }
+    }
+
+    &__summary {
+      color: var(--color-charcoal);
+      font-size: 1.6rem;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+
+      @include up(lg) {
+        font-size: 2rem;
+      }
+
+      :global(p) {
+        margin: 0;
+      }
+
+      :global(em) {
+        font-style: oblique;
+      }
+    }
+
+    &__link {
+      @extend %font-secondary;
+
+      color: var(--color-charcoal);
+      font-size: 1.4rem;
+      line-height: 1.4;
+      letter-spacing: 0.05em;
+      text-transform: lowercase;
+      text-decoration: none;
+      border-bottom: 0.1rem solid currentcolor;
+      transition: color 0.2s ease;
+
+      @include up(lg) {
+        font-size: 1.5rem;
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+
+      &:focus-visible {
+        outline: none;
+      }
+    }
+
+    &__card:hover &__title,
+    &__card:has(.block-work__link:focus-visible) &__title {
+      color: var(--color-charcoal);
+    }
+
+    &__card:hover &__link,
+    &__link:focus-visible {
+      color: var(--color-pink-dark);
+    }
+  }
+</style>

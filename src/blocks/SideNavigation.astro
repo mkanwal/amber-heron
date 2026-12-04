@@ -1,0 +1,286 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Section {
+  label: string
+  href: string
+}
+
+interface Props extends HTMLAttributes<'nav'> {
+  home: Section
+  sections: Section[]
+  label?: string
+}
+
+const { home, sections, label = 'Sections', class: className, ...attributes } = Astro.props
+
+const first = sections[0]
+const second = sections.length > 1 ? sections[1] : first
+---
+
+{first && (
+  <nav
+    class:list={['block-side-navigation', className]}
+    aria-label={label}
+    data-side-navigation
+    data-sections={JSON.stringify(sections)}
+    {...attributes}
+  >
+    <div class="block-side-navigation__left">
+      <a class="block-side-navigation__bar block-side-navigation__bar--home" href={home.href}>
+        <span class="block-side-navigation__caption">{home.label}</span>
+      </a>
+
+      <a class="block-side-navigation__bar block-side-navigation__bar--current" href={first.href} data-side-current>
+        <span class="block-side-navigation__caption" data-side-caption>
+          {first.label}
+        </span>
+      </a>
+    </div>
+
+    <div class="block-side-navigation__right">
+      <a class="block-side-navigation__bar block-side-navigation__bar--next" href={second.href} data-side-next>
+        <span class="block-side-navigation__caption" data-side-caption>
+          {second.label}
+        </span>
+      </a>
+    </div>
+  </nav>
+)}
+
+<script>
+  interface Section {
+    label: string
+    href: string
+  }
+
+  interface Target {
+    section: Section
+    element: HTMLElement
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-side-navigation]').forEach((root) => {
+    const current = root.querySelector<HTMLAnchorElement>('[data-side-current]')
+    const next = root.querySelector<HTMLAnchorElement>('[data-side-next]')
+    const footer = document.querySelector<HTMLElement>('footer')
+    const sections: Section[] = JSON.parse(root.dataset.sections || '[]')
+
+    if (!current || !next) {
+      return
+    }
+
+    const targets = sections
+      .map((section) => ({
+        section,
+        element: document.getElementById(section.href.replace(/^.*#/, ''))
+      }))
+      .filter((target): target is Target => target.element !== null)
+
+    const setLink = (link: HTMLAnchorElement, section: Section | undefined) => {
+      const caption = link.querySelector<HTMLElement>('[data-side-caption]')
+
+      link.classList.toggle('is-empty', section === undefined)
+
+      if (!section || !caption || link.getAttribute('href') === section.href) {
+        return
+      }
+
+      link.setAttribute('href', section.href)
+      caption.classList.add('is-changing')
+
+      window.setTimeout(() => {
+        caption.textContent = section.label
+        caption.classList.remove('is-changing')
+      }, 200)
+    }
+
+    const update = () => {
+      const line = window.innerHeight * 0.3
+      let index = -1
+
+      targets.forEach((target, position) => {
+        if (target.element.getBoundingClientRect().top <= line) {
+          index = position
+        }
+      })
+
+      const footerTop = footer ? footer.getBoundingClientRect().top : window.innerHeight
+      const visible = index >= 0 && footerTop > line
+
+      root.classList.toggle('is-visible', visible)
+      root.inert = !visible
+      root.style.setProperty('--side-bottom', `${Math.max(0, window.innerHeight - footerTop)}px`)
+
+      if (index < 0) {
+        return
+      }
+
+      setLink(current, targets[index].section)
+      setLink(next, index + 1 < targets.length ? targets[index + 1].section : undefined)
+    }
+
+    window.addEventListener('scroll', update, {
+      passive: true
+    })
+    window.addEventListener('resize', update)
+    new ResizeObserver(update).observe(document.body)
+    update()
+  })
+</script>
+
+<style lang="scss">
+  .block-side-navigation {
+    --side-bottom: 0px;
+
+    position: fixed;
+    inset: var(--header-height) 0 var(--side-bottom);
+    z-index: 9;
+    pointer-events: none;
+
+    &__left,
+    &__right {
+      position: absolute;
+      display: flex;
+      visibility: hidden;
+      transition:
+        transform 0.5s ease,
+        visibility 0.5s ease;
+    }
+
+    &__left {
+      top: 0;
+      left: 0;
+
+      @include up(lg) {
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+
+      @include down(lg) {
+        right: 0;
+        height: 4.9rem;
+        transform: translateY(-100%);
+      }
+    }
+
+    &__right {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      transform: translateX(100%);
+
+      @include down(lg) {
+        display: none;
+      }
+    }
+
+    &:global(.is-visible) &__left,
+    &:global(.is-visible) &__right {
+      visibility: visible;
+      transform: none;
+    }
+
+    &:global(.is-visible) &__right:has(:global(.is-empty)) {
+      visibility: hidden;
+      transform: translateX(100%);
+    }
+
+    &__bar {
+      @extend %font-secondary;
+      @extend %outline;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      line-height: 2.2rem;
+      color: var(--color-charcoal);
+      text-transform: lowercase;
+      text-decoration: none;
+      letter-spacing: 0.2em;
+      white-space: nowrap;
+      pointer-events: auto;
+
+      @include up(lg) {
+        width: 4.5rem;
+        writing-mode: vertical-rl;
+      }
+
+      @include down(lg) {
+        flex: 1 0 0;
+        min-width: 0;
+        padding: 0 2rem;
+      }
+
+      &--home {
+        background-color: var(--color-green-light);
+
+        @include up(lg) {
+          border-right: 0.1rem solid #d1d3ba;
+        }
+      }
+
+      &--current {
+        background-color: var(--color-cosmic-latte);
+
+        @include up(lg) {
+          border-right: 0.1rem solid #d1d3ba;
+        }
+      }
+
+      &--next {
+        background-color: var(--color-pink-light);
+        border-left: 0.1rem solid #e494a8;
+      }
+    }
+
+    &__caption {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.2s ease;
+
+      &:global(.is-changing) {
+        opacity: 0;
+      }
+    }
+
+    &__bar--home &__caption,
+    &__bar--current &__caption {
+      @include up(lg) {
+        transform: rotate(180deg);
+      }
+    }
+
+    &__bar:hover &__caption {
+      color: var(--color-pink-dark);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &__left,
+      &__right,
+      &__caption {
+        transition: none;
+      }
+    }
+  }
+
+  :global(html main:has(> .block-side-navigation[data-side-navigation])) {
+    @include up(lg) {
+      padding-right: 4.5rem;
+      padding-left: 9rem;
+    }
+  }
+
+  :global(html main:has(> .block-side-navigation[data-side-navigation]) > *) {
+    @include up(lg) {
+      --container-offset: calc((9rem - 4.5rem) / 2);
+    }
+  }
+
+  :global(html:has(.block-side-navigation)) {
+    @include down(lg) {
+      scroll-padding-top: calc(var(--header-height) + 4.9rem);
+    }
+  }
+</style>

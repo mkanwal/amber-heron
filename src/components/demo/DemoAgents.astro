@@ -1,0 +1,224 @@
+---
+const keepLastWordsTogether = (text: string) => text.replace(/ (\S+)$/, ' $1')
+
+const features = [
+  {
+    name: 'Content Signals',
+    summary:
+      'Tells AI companies how they may use the site’s text. Florens stays visible in AI search and answers, with a clear, public no to its writing being used to train AI models.'
+  },
+  {
+    name: 'llms.txt',
+    summary:
+      'A short index of the site with every page’s title, description and Markdown address. AI tools understand what Florens is and where to read more in one quick request, instead of guessing from the page design.'
+  },
+  {
+    name: 'Markdown Versions',
+    summary:
+      'A clean Markdown version of every indexable page, made from its main content. Agents read the real text, quotes and team without the animation and layout, so they are less likely to misquote or skip anything.'
+  },
+  {
+    name: 'Link Headers',
+    summary:
+      'Every page response points agents to its Markdown version and to <code>llms.txt</code>. They find the clean version straight away, before reading the page, which makes the site faster and cheaper for them to use.'
+  },
+  {
+    name: 'Markdown Negotiation',
+    summary:
+      'Agents that ask for Markdown with the <code>Accept: text/markdown</code> header get it at the normal page address. Links shared in chats and AI tools work the same for people and agents.'
+  }
+]
+
+const moments = [
+  {
+    name: 'On every build',
+    text: 'When indexing is enabled, the build writes the Markdown versions, <code>llms.txt</code> and the Content Signals. When it is disabled, none of them exist and <code>robots.txt</code> blocks every robot.'
+  },
+  {
+    name: 'On every request',
+    text: '<code>server.mjs</code> adds the Link headers and answers Markdown requests. Both <code>npm start</code> and <code>npm run start:compressed</code> run it.'
+  },
+  {
+    name: 'In caches',
+    text: 'Both versions of a page are sent with <code>Vary: Accept</code>, so browsers and standard caches keep them apart and visitors always get the HTML.'
+  }
+]
+
+const markdown = [
+  'Navigation, buttons, forms, icons, images without alt text and parts hidden with <code>aria-hidden</code> are left out automatically.',
+  'Add <code>data-markdown="hidden"</code> to parts that only make sense visually, like a skip link or a repeated card front.',
+  'Add <code>data-markdown="visible"</code> to hidden parts that should stay in, like carousel slides.',
+  'Image addresses and links are turned into full addresses, so they work outside the site.'
+]
+
+const rules = [
+  'After adding or changing a block, build the site and read <code>index.md</code> to check its text reads well.',
+  'Keep important text in the HTML, not only in images or in the 3D animation.',
+  'Ask before changing the Content Signals, because they set how AI companies may use the site.',
+  'If a CDN that caches pages is put in front of the site, make it respect <code>Vary: Accept</code> or skip Markdown requests.'
+]
+---
+
+<div class="component-demo-agents">
+  <section class="component-demo-agents__part" aria-labelledby="agents-what">
+    <h3 id="agents-what" class="component-demo-agents__heading">
+      What agents get
+    </h3>
+
+    <ul class="component-demo-agents__features">
+      {features.map((item) => (
+        <li class="component-demo-agents__feature">
+          <h4 class="component-demo-agents__name">{item.name}</h4>
+
+          <p class="component-demo-agents__text" set:html={keepLastWordsTogether(item.summary)} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="component-demo-agents__part" aria-labelledby="agents-when">
+    <h3 id="agents-when" class="component-demo-agents__heading">
+      When it works
+    </h3>
+
+    <dl class="component-demo-agents__moments">
+      {moments.map((moment) => (
+        <div class="component-demo-agents__moment">
+          <dt>{moment.name}</dt>
+
+          <dd set:html={keepLastWordsTogether(moment.text)} />
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <div class="component-demo-agents__columns">
+    <section class="component-demo-agents__part" aria-labelledby="agents-markdown">
+      <h3 id="agents-markdown" class="component-demo-agents__heading">
+        What goes into the Markdown
+      </h3>
+
+      <ul class="component-demo-agents__list">
+        {markdown.map((item) => (
+          <li set:html={keepLastWordsTogether(item)} />
+        ))}
+      </ul>
+    </section>
+
+    <section class="component-demo-agents__part" aria-labelledby="agents-rules">
+      <h3 id="agents-rules" class="component-demo-agents__heading">
+        Rules for developers and AI agents
+      </h3>
+
+      <ul class="component-demo-agents__list">
+        {rules.map((rule) => (
+          <li set:html={keepLastWordsTogether(rule)} />
+        ))}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<style lang="scss">
+  .component-demo-agents {
+    display: flex;
+    flex-direction: column;
+    gap: 4.8rem;
+
+    &__part {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    &__heading {
+      @extend %text-label;
+
+      margin: 0;
+    }
+
+    &__features {
+      display: grid;
+      gap: 2rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @include up(lg) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    &__feature {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+      padding: 2.4rem;
+      border: 0.1rem solid var(--color-pink-light);
+    }
+
+    &__name {
+      @extend %text-h3;
+
+      margin: 0;
+    }
+
+    &__text {
+      @extend %text-lg;
+
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    &__moments {
+      display: grid;
+      gap: 2rem;
+      margin: 0;
+
+      @include up(lg) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    &__moment {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+
+      dt {
+        @extend %text-h3;
+      }
+
+      dd {
+        @extend %text-lg;
+
+        margin: 0;
+        text-wrap: pretty;
+      }
+    }
+
+    &__columns {
+      display: grid;
+      gap: 4.8rem;
+
+      @include up(lg) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    &__list {
+      @extend %text-lg;
+
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin: 0;
+      padding-left: 2.4rem;
+      text-wrap: pretty;
+    }
+
+    :global(code) {
+      font-size: 0.85em;
+    }
+  }
+</style>

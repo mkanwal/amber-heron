@@ -1,0 +1,518 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import Separator from '../components/Separator.astro'
+
+interface Quote {
+  text: string
+  author: string
+  work?: string
+  year?: string
+}
+
+interface Props extends HTMLAttributes<'section'> {
+  heading: string
+  description?: string
+  quotes: Quote[]
+}
+
+const { heading, description, quotes, class: className, ...attributes } = Astro.props
+
+const format = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+
+const paragraphs = (text: string) => text.split(/\n{2,}/).map((part) => format(part).replace(/\n/g, '<br>'))
+
+const items = quotes.map((quote) => ({
+  ...quote,
+  long: quote.text.split(/\s+/).length > 80,
+  seconds: Math.min(45, Math.round(5 + quote.text.split(/\s+/).length * 0.28)),
+  parts: paragraphs(quote.text)
+}))
+---
+
+<section
+  class:list={['block-library', className]}
+  aria-roledescription="carousel"
+  aria-label={heading}
+  data-library
+  {...attributes}
+>
+  <Separator label={heading} />
+
+  {description && <p class="block-library__description">{description}</p>}
+
+  <div class="block-library__carousel">
+    {items.length > 1 && (
+      <div class="block-library__controls">
+        <button class="block-library__arrow" type="button" aria-label="Previous quote" data-library-previous>
+          ←
+        </button>
+
+        <div class="block-library__dots">
+          {items.map((item, index) => (
+            <button
+              class="block-library__dot"
+              type="button"
+              aria-label={`Show quote ${index + 1}, ${item.author}`}
+              aria-current={index === 0 ? 'true' : undefined}
+              title={item.author}
+              data-library-dot={index}
+            />
+          ))}
+        </div>
+
+        <button class="block-library__arrow" type="button" aria-label="Next quote" data-library-next>
+          →
+        </button>
+
+        <button
+          class="block-library__toggle"
+          type="button"
+          aria-label="Pause quotes"
+          data-pause="Pause quotes"
+          data-play="Play quotes"
+          data-library-toggle
+        >
+          <svg class="block-library__icon block-library__icon--pause" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 1h3v10H2zM7 1h3v10H7z" />
+          </svg>
+
+          <svg class="block-library__icon block-library__icon--play" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 1l9 5-9 5z" />
+          </svg>
+        </button>
+      </div>
+    )}
+
+    <div class="block-library__slides">
+      {items.map((item, index) => (
+        <figure
+          class:list={['block-library__slide', item.long && 'block-library__slide--long']}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${index + 1} of ${items.length}`}
+          data-seconds={item.seconds}
+          data-library-slide
+        >
+          <blockquote class="block-library__quote">
+            {item.parts.map((part) => (
+              <p set:html={part} />
+            ))}
+          </blockquote>
+
+          <figcaption class="block-library__source">
+            <span class="block-library__author">{item.author}</span>
+
+            {item.work && (
+              <span class="block-library__work">
+                <span set:html={format(item.work)} />
+                {item.year && ` (${item.year})`}
+              </span>
+            )}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-library]').forEach((carousel) => {
+    const slides = [...carousel.querySelectorAll<HTMLElement>('[data-library-slide]')]
+    const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-library-dot]')]
+    const previous = carousel.querySelector<HTMLButtonElement>('[data-library-previous]')
+    const next = carousel.querySelector<HTMLButtonElement>('[data-library-next]')
+    const toggle = carousel.querySelector<HTMLButtonElement>('[data-library-toggle]')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    let current = 0
+    let timer: number | undefined
+    let paused = false
+    let stopped = reducedMotion.matches
+    let startX: number | null = null
+
+    if (slides.length < 2) {
+      return
+    }
+
+    const stop = () => {
+      window.clearTimeout(timer)
+      timer = undefined
+    }
+
+    const start = () => {
+      stop()
+
+      if (stopped || paused || document.hidden) {
+        return
+      }
+
+      timer = window.setTimeout(
+        () => {
+          show(current + 1)
+          start()
+        },
+        Number(slides[current].dataset.seconds || 8) * 1000
+      )
+    }
+
+    const show = (index: number) => {
+      current = (index + slides.length) % slides.length
+
+      slides.forEach((slide, slideIndex) => {
+        slide.hidden = slideIndex !== current
+      })
+
+      dots.forEach((dot, dotIndex) => {
+        if (dotIndex === current) {
+          dot.setAttribute('aria-current', 'true')
+        } else {
+          dot.removeAttribute('aria-current')
+        }
+      })
+    }
+
+    const go = (index: number) => {
+      show(index)
+      start()
+    }
+
+    const setStopped = (value: boolean) => {
+      stopped = value
+
+      if (toggle) {
+        toggle.dataset.stopped = String(value)
+        toggle.setAttribute('aria-label', (value ? toggle.dataset.play : toggle.dataset.pause) || '')
+      }
+    }
+
+    toggle?.addEventListener('click', () => {
+      setStopped(!stopped)
+      paused = false
+      start()
+    })
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => go(index))
+    })
+
+    previous?.addEventListener('click', () => go(current - 1))
+    next?.addEventListener('click', () => go(current + 1))
+
+    carousel.addEventListener('mouseenter', () => {
+      paused = true
+      stop()
+    })
+
+    carousel.addEventListener('mouseleave', () => {
+      paused = false
+      start()
+    })
+
+    carousel.addEventListener('focusin', () => {
+      paused = true
+      stop()
+    })
+
+    carousel.addEventListener('focusout', (event) => {
+      if (!(event.relatedTarget instanceof Node && carousel.contains(event.relatedTarget))) {
+        paused = false
+        start()
+      }
+    })
+
+    carousel.addEventListener('keydown', (event) => {
+      if (!(event.target instanceof HTMLElement) || !event.target.matches('[data-library-dot]')) {
+        return
+      }
+
+      const step = {
+        ArrowLeft: -1,
+        ArrowRight: 1
+      }[event.key]
+
+      if (step) {
+        event.preventDefault()
+        show(current + step)
+        dots[current].focus()
+      }
+    })
+
+    carousel.addEventListener('pointerdown', (event) => {
+      startX = event.pointerType === 'mouse' ? null : event.clientX
+    })
+
+    carousel.addEventListener('pointerup', (event) => {
+      if (startX === null) {
+        return
+      }
+
+      const distance = event.clientX - startX
+
+      startX = null
+
+      if (Math.abs(distance) > 40) {
+        go(current + (distance < 0 ? 1 : -1))
+      }
+    })
+
+    document.addEventListener('visibilitychange', start)
+    reducedMotion.addEventListener('change', () => {
+      setStopped(reducedMotion.matches)
+      start()
+    })
+
+    carousel.classList.add('is-ready')
+    setStopped(stopped)
+    show(0)
+    start()
+  })
+</script>
+
+<style lang="scss">
+  .block-library {
+    display: flex;
+    flex-direction: column;
+    gap: 6rem;
+    align-items: center;
+    width: 100%;
+    max-width: 116.1rem;
+    margin: 0 auto;
+    color: var(--color-charcoal);
+
+    @include down(sm) {
+      gap: 4rem;
+    }
+
+    &__description {
+      @extend %font-text;
+
+      max-width: 72rem;
+      margin: 0;
+      font-size: 2.4rem;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+      text-align: center;
+      text-wrap: balance;
+
+      @include down(md) {
+        font-size: 1.8rem;
+      }
+    }
+
+    &__carousel {
+      display: flex;
+      flex-direction: column;
+      gap: 2.6rem;
+      align-items: center;
+      width: 100%;
+      max-width: 72rem;
+      touch-action: pan-y;
+    }
+
+    &:not(:global(.is-ready)) &__controls {
+      display: none;
+    }
+
+    &__controls {
+      display: flex;
+      gap: 1.2rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &__dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    &__arrow {
+      @extend %outline;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 3.2rem;
+      height: 3.2rem;
+      padding: 0;
+      color: var(--color-pink-dark);
+      font: inherit;
+      font-size: 1.8rem;
+      line-height: 1;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+      transition: background-color 0.3s ease-in-out;
+
+      &:hover {
+        background-color: var(--color-pink-light);
+      }
+    }
+
+    &__toggle {
+      @extend %outline;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      padding: 0;
+      color: var(--color-pink-dark);
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+
+      &[data-stopped='true'] .block-library__icon--pause,
+      &:not([data-stopped='true']) .block-library__icon--play {
+        display: none;
+      }
+    }
+
+    &__icon {
+      width: 1rem;
+      height: 1rem;
+      fill: currentcolor;
+    }
+
+    &__dot {
+      @extend %outline;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+
+      &::before {
+        content: '';
+        width: 1rem;
+        height: 1rem;
+        border: 0.1rem solid var(--color-pink-dark);
+        border-radius: 50%;
+        transition: background-color 0.3s ease-in-out;
+
+        @include down(sm) {
+          width: 0.6rem;
+          height: 0.6rem;
+        }
+      }
+
+      &:hover::before,
+      &[aria-current='true']::before {
+        background-color: var(--color-pink-dark);
+      }
+    }
+
+    &__slides {
+      width: 100%;
+      border-top: 0.2rem solid var(--color-pink-light);
+      border-bottom: 0.2rem solid var(--color-pink-light);
+    }
+
+    &__slide {
+      display: flex;
+      flex-direction: column;
+      gap: 3.2rem;
+      align-items: center;
+      margin: 0;
+      padding: 7.4rem 1rem;
+
+      &[hidden] {
+        display: none;
+      }
+
+      & + & {
+        border-top: 0.1rem solid var(--color-pink-light);
+      }
+
+      @include down(sm) {
+        padding: 4rem 0.4rem;
+      }
+    }
+
+    &:global(.is-ready) &__slide {
+      border-top: 0;
+    }
+
+    &__quote {
+      @extend %font-light;
+
+      max-width: 52rem;
+      margin: 0;
+      color: var(--color-black);
+      font-size: 2.2rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      text-align: center;
+
+      :global(p) {
+        margin: 0;
+        text-wrap: balance;
+      }
+
+      :global(p + p) {
+        margin-top: 1em;
+      }
+
+      @include down(sm) {
+        font-size: 1.8rem;
+      }
+    }
+
+    &__slide--long &__quote {
+      max-width: 62rem;
+      font-size: 1.7rem;
+      line-height: 1.5;
+      text-align: left;
+
+      :global(p) {
+        text-wrap: pretty;
+      }
+
+      @include down(sm) {
+        font-size: 1.6rem;
+      }
+    }
+
+    &__source {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      align-items: center;
+      text-align: center;
+    }
+
+    &__author {
+      @extend %font-secondary;
+
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      text-transform: lowercase;
+    }
+
+    &__work {
+      @extend %font-text;
+
+      color: var(--color-gray);
+      font-size: 1.4rem;
+      line-height: 1.35;
+
+      :global(em) {
+        font-style: italic;
+      }
+    }
+  }
+</style>

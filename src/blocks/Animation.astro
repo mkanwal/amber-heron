@@ -1,0 +1,1070 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { Image } from 'astro:assets'
+import fallback from '../assets/images/flower/flower.png'
+import Wordmark from '../assets/images/wordmark.svg'
+
+interface Definition {
+  word?: string
+  type: string
+  meaning: string
+}
+
+interface Quote {
+  text: string
+  cite: string
+}
+
+interface Hill {
+  title: string
+  ambition: string
+  points: {
+    title: string
+    text: string
+  }[]
+  outcome: string
+  label: string
+}
+
+interface Props extends HTMLAttributes<'section'> {
+  name: string
+  tagline: string
+  meaning: Definition
+  motto: string
+  roots: [Definition, Definition]
+  quotes: [Quote] | [Quote, Quote]
+  hills: [Hill, Hill]
+  figures: [string, string, string]
+  captions?: [string, string]
+  heading?: string
+  deck?: string
+  note?: string
+  hint?: string
+  play?: string
+  pause?: string
+  skip?: string
+}
+
+const {
+  name,
+  tagline,
+  meaning,
+  motto,
+  roots,
+  quotes,
+  hills,
+  figures,
+  captions,
+  heading,
+  deck,
+  note,
+  hint = 'Scroll',
+  play = 'Play',
+  pause = 'Pause',
+  skip = 'Skip animation',
+  class: className,
+  ...attributes
+} = Astro.props
+
+const format = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>')
+
+const [leftRoot, rightRoot] = roots
+const firstQuote = quotes.length > 1 ? quotes[0] : null
+const secondQuote = quotes[quotes.length - 1]
+const hasEssay = Astro.slots.has('default')
+const Tagline = hasEssay && heading ? 'p' : 'h1'
+const skipTo = !hasEssay ? '#animation-end' : heading ? '#animation-heading' : '#animation-text'
+const [localHill, globalHill] = hills
+const figureProgress = [0.4, 0.64, 0.995]
+const firstLine = (text: string) => text.split('\n')[0].replace(/:$/, '')
+---
+
+<section class:list={['block-animation', className]} data-animation {...attributes}>
+  <a class="block-animation__skip" href={skipTo} data-markdown="hidden">
+    {skip}
+  </a>
+
+  <div class="block-animation__stage">
+    <Image class="block-animation__fallback" src={fallback} alt="" widths={[300, 600, 900]} sizes="40rem" />
+
+    <canvas class="block-animation__canvas" aria-hidden="true" data-animation-canvas></canvas>
+
+    <div class="block-animation__fade" aria-hidden="true" data-animation-fade></div>
+
+    <Tagline class="block-animation__overlay block-animation__tagline" data-animation-tagline>
+      {tagline}
+    </Tagline>
+
+    <div class="block-animation__overlay block-animation__hint" data-animation-hint data-markdown="hidden">
+      {hint}
+    </div>
+
+    <div class="block-animation__overlay block-animation__hint" aria-hidden="true" data-animation-second-hint>
+      {hint}
+    </div>
+
+    <p class="block-animation__overlay block-animation__motto" data-animation-brand set:html={format(motto)} />
+
+    <p
+      class="block-animation__overlay block-animation__motto block-animation__caption block-animation__caption--first"
+      hidden={!captions}
+      data-animation-first-caption
+      set:html={captions ? format(captions[0]) : ''}
+    />
+
+    <p
+      class="block-animation__overlay block-animation__motto block-animation__caption block-animation__caption--second"
+      hidden={!captions}
+      data-animation-second-caption
+      set:html={captions ? format(captions[1]) : ''}
+    />
+
+    <div
+      class="block-animation__overlay block-animation__definition block-animation__definition--root"
+      aria-hidden="true"
+      data-animation-left-word
+    >
+      <span class="block-animation__word">{leftRoot.word}</span>
+
+      <span class="block-animation__type" set:html={format(leftRoot.type)} />
+
+      <span set:html={format(leftRoot.meaning)} />
+    </div>
+
+    <div
+      class="block-animation__overlay block-animation__definition block-animation__definition--root"
+      aria-hidden="true"
+      data-animation-right-word
+    >
+      <span class="block-animation__word">{rightRoot.word}</span>
+
+      <span class="block-animation__type" set:html={format(rightRoot.type)} />
+
+      <span set:html={format(rightRoot.meaning)} />
+    </div>
+
+    <figure
+      class="block-animation__overlay block-animation__panel block-animation__panel--light block-animation__quote block-animation__quote--first"
+      hidden={!firstQuote}
+      data-animation-first-quote
+    >
+      {firstQuote && (
+        <>
+          <blockquote set:html={format(firstQuote.text)} />
+
+          <figcaption>{firstQuote.cite}</figcaption>
+        </>
+      )}
+    </figure>
+
+    <figure
+      class="block-animation__overlay block-animation__panel block-animation__panel--dark block-animation__quote block-animation__centered"
+      data-animation-second-quote
+    >
+      <blockquote set:html={format(secondQuote.text)} />
+
+      <figcaption>{secondQuote.cite}</figcaption>
+    </figure>
+
+    {[localHill, globalHill].map((hill, index) => (
+      <section
+        class="block-animation__overlay block-animation__panel block-animation__panel--dark block-animation__hill block-animation__centered"
+        aria-label={firstLine(hill.title)}
+        {...(index === 0 ? { 'data-animation-local-panel': '' } : { 'data-animation-global-panel': '' })}
+      >
+        <div class="block-animation__summary">
+          <h3 set:html={format(hill.title)} />
+
+          <p class="block-animation__ambition">{hill.ambition}</p>
+        </div>
+
+        <ol class="block-animation__points">
+          {hill.points.map((point, position) => (
+            <li class="block-animation__point">
+              <strong class="block-animation__claim">
+                <span class="block-animation__count" aria-hidden="true">
+                  {position + 1}
+                </span>
+
+                <span set:html={format(point.title)} />
+              </strong>
+
+              <span set:html={format(point.text)} />
+            </li>
+          ))}
+        </ol>
+
+        <p class="block-animation__outcome" set:html={format(hill.outcome)} />
+      </section>
+    ))}
+
+    {[globalHill, localHill].map((hill, index) => (
+      <span
+        class="block-animation__label"
+        aria-hidden="true"
+        {...(index === 0 ? { 'data-animation-global-label': '' } : { 'data-animation-local-label': '' })}
+      >
+        <span class="block-animation__label-box">
+          <span class="block-animation__label-text">
+            {hill.label}
+
+            <span class="block-animation__label-sign" />
+          </span>
+        </span>
+
+        <span class="block-animation__label-stem" />
+      </span>
+    ))}
+  </div>
+
+  <div class="block-animation__front">
+    <div class="block-animation__veil" aria-hidden="true" data-animation-veil></div>
+
+    <div class="block-animation__overlay block-animation__logo" data-animation-logo>
+      <Wordmark class="block-animation__mark" role="img" aria-label={name} data-animation-mark />
+    </div>
+
+    <div
+      class="block-animation__overlay block-animation__definition block-animation__definition--name"
+      aria-hidden="true"
+      data-animation-name
+    >
+      <span class="block-animation__type" set:html={format(meaning.type)} />
+
+      <span set:html={format(meaning.meaning)} />
+    </div>
+
+    <nav class="block-animation__overlay block-animation__rail" aria-label="Figures" data-animation-rail>
+      {figures.map((figure, index) => (
+        <button type="button" data-progress={figureProgress[index]}>
+          {figure}
+        </button>
+      ))}
+    </nav>
+
+    <div class="block-animation__overlay block-animation__control" data-animation-control>
+      <button type="button" data-play={play} data-pause={pause} data-animation-play>
+        {play}
+      </button>
+    </div>
+  </div>
+
+  <section
+    class="block-animation__essay"
+    id="animation-text"
+    aria-label={heading || name}
+    tabindex="-1"
+    hidden={!hasEssay}
+    data-animation-essay
+  >
+    {hasEssay && (
+      <>
+        {heading && (
+          <h1 class="block-animation__heading" id="animation-heading" tabindex="-1">
+            {heading}
+          </h1>
+        )}
+
+        {deck && <p class="block-animation__deck" set:html={format(deck)} />}
+
+        <div class="block-animation__body">
+          <slot />
+
+          {note && <p class="block-animation__note" id="animation-note" set:html={format(note)} />}
+        </div>
+      </>
+    )}
+  </section>
+
+  {!hasEssay && <span class="block-animation__end" id="animation-end" tabindex="-1" />}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-animation]').forEach(async (element) => {
+    if (element.matches('main > :first-child')) {
+      document.documentElement.dataset.headerTheme = window.scrollY > window.innerHeight * 0.1 ? 'visible' : 'hidden'
+    }
+
+    try {
+      const { mount } = await import('../scripts/animation')
+
+      await mount(element)
+    } catch {
+      element.classList.add('is-failed')
+    }
+  })
+</script>
+
+<style lang="scss">
+  .block-animation {
+    @extend %container-full;
+
+    --u: calc(100vw / 1440);
+    --fg: 255, 248, 231;
+    --scrim: 45, 44, 44;
+    --box: 66, 65, 65;
+    --accent: #fbdadf;
+    --accent-hover: #f28baa;
+    --border: #fffbe7;
+    --mute: rgb(var(--fg), 0.8);
+
+    position: relative;
+    z-index: 0;
+    height: 1100vh;
+    color: rgb(var(--fg));
+    font-family: var(--font-primary);
+    font-size: 1.6rem;
+    line-height: 1.45;
+    background-color: var(--color-charcoal);
+
+    &:first-child {
+      margin-top: -8rem;
+
+      @include down(sm) {
+        margin-top: -4rem;
+      }
+    }
+
+    :global(main) > &:first-child {
+      margin-top: calc(-8rem - var(--header-height));
+
+      @include down(sm) {
+        margin-top: calc(-4rem - var(--header-height));
+      }
+    }
+
+    &__skip {
+      @extend %outline;
+
+      --outline-color: var(--color-cosmic-latte);
+
+      position: absolute;
+      top: 1.6rem;
+      left: 1.6rem;
+      z-index: 4;
+      padding: 0.8rem 1.2rem;
+      color: var(--color-charcoal);
+      font-family: var(--font-secondary);
+      font-size: 1.4rem;
+      letter-spacing: 0.06em;
+      text-transform: lowercase;
+      text-decoration: none;
+      background-color: var(--color-cosmic-latte);
+      transform: translateY(-200%);
+
+      &:focus {
+        transform: none;
+      }
+    }
+
+    &__stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    &__fallback,
+    &__canvas,
+    &__fade {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    &__fallback {
+      padding: 10vh 0;
+      object-fit: contain;
+      visibility: hidden;
+      background-color: var(--color-cosmic-latte);
+    }
+
+    &__canvas {
+      cursor: grab;
+      opacity: 0;
+      touch-action: pan-y;
+
+      &:global(.is-dragging) {
+        cursor: grabbing;
+      }
+    }
+
+    &__fade {
+      pointer-events: none;
+      background-color: #fffbe7;
+      opacity: 0;
+    }
+
+    &__veil {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 3;
+      height: 12rem;
+      pointer-events: none;
+      background: linear-gradient(#fffbe7 0, #fffbe7 55%, rgb(255 251 231 / 0%) 100%);
+      opacity: 0;
+    }
+
+    &__front {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      height: 100vh;
+      margin-top: -100vh;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    &__overlay {
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    &:not(:global(.is-ready)) &__overlay,
+    &:not(:global(.is-ready)) &__label,
+    &:not(:global(.is-ready)) &__essay {
+      visibility: hidden;
+    }
+
+    &:global(.is-ready) &__canvas {
+      opacity: 1;
+    }
+
+    &__logo {
+      top: 0;
+      left: 50%;
+      z-index: 3;
+      color: rgb(var(--fg));
+      transform-origin: 50% 50%;
+      will-change: transform;
+
+      :global(path) {
+        transition: fill 0.25s;
+      }
+
+      &:global(.is-highlighted) :global(path) {
+        fill: #fbdadf;
+      }
+    }
+
+    &__mark {
+      display: block;
+      width: 52rem;
+      height: auto;
+    }
+
+    &__tagline {
+      top: 0;
+      left: 50%;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      color: rgb(var(--fg));
+      font-family: var(--font-text);
+      font-size: clamp(1.8rem, 2.3vw, 2.5rem);
+      font-style: italic;
+      line-height: 1.3;
+      letter-spacing: 0.005em;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    &__hint {
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 2.8rem);
+      left: 50%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+      color: var(--mute);
+      font-family: var(--font-secondary);
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      text-transform: lowercase;
+      transform: translateX(-50%);
+      font-synthesis: none;
+
+      &::after {
+        content: '';
+        width: 0.1rem;
+        height: 3.4rem;
+        background: linear-gradient(rgb(var(--fg), 0.6), rgb(var(--fg), 0));
+      }
+
+      &[data-animation-second-hint] {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 2.8rem);
+        opacity: 0;
+      }
+    }
+
+    &__definition {
+      top: 0;
+      left: 0;
+      display: grid;
+      color: var(--color-charcoal);
+      font-size: max(1.2rem, calc(13 * var(--u)));
+      line-height: 1.35;
+      white-space: nowrap;
+      opacity: 0;
+
+      :global(em) {
+        color: var(--color-pink-dark);
+        font-family: var(--font-text);
+      }
+
+      &--root::before {
+        position: absolute;
+        inset: -1.6rem -2.4rem;
+        z-index: -1;
+        content: '';
+        background-color: var(--color-cosmic-latte);
+        border-radius: 2rem;
+        filter: blur(0.8rem);
+      }
+
+      &--name {
+        z-index: 3;
+        color: rgb(var(--fg));
+        font-size: max(1.4rem, calc(15.5 * var(--u)));
+        line-height: 1.45;
+        text-align: center;
+
+        :global(em) {
+          color: var(--accent);
+          font-style: oblique;
+        }
+      }
+    }
+
+    &__word {
+      font-family: var(--font-text);
+      font-size: max(1.7rem, calc(20 * var(--u)));
+      font-style: italic;
+      line-height: 1.3;
+    }
+
+    &__motto {
+      bottom: max(2.4rem, calc(112 * var(--u)));
+      left: max(1.6rem, calc(100 * var(--u)));
+      margin: 0;
+      color: rgb(var(--fg));
+      font-size: max(1.7rem, calc(21 * var(--u)));
+      line-height: 1.12;
+      opacity: 0;
+
+      @media (width <= 720px) {
+        bottom: 7rem;
+      }
+    }
+
+    &__caption {
+      max-width: min(46rem, calc(100vw - 3.2rem));
+      color: var(--color-charcoal);
+      text-wrap: balance;
+
+      &[hidden] {
+        display: none;
+      }
+
+      :global(em) {
+        font-family: var(--font-text);
+      }
+
+      &--second {
+        inset: calc(var(--header-height) + max(4rem, calc(64 * var(--u)))) max(1.6rem, calc(100 * var(--u))) auto auto;
+        text-align: right;
+        transform-origin: 100% 0;
+
+        @media (width <= 720px) {
+          top: calc(var(--header-height) + 3.2rem);
+          bottom: auto;
+        }
+      }
+    }
+
+    &__panel {
+      bottom: max(1.6rem, calc(42 * var(--u)));
+      left: max(1.6rem, calc(46 * var(--u)));
+      box-sizing: border-box;
+      width: min(calc(782 * var(--u)), calc(100vw - 3.2rem));
+      min-width: min(52rem, calc(100vw - 3.2rem));
+      margin: 0;
+      opacity: 0;
+
+      &--light {
+        color: var(--color-charcoal);
+        background: #fffbe7;
+        border: 0.1rem solid #eaecd6;
+      }
+
+      &--dark {
+        color: #fffbe7;
+        background: #424141;
+        border: 0.2rem solid #fffbe7;
+
+        @media (width <= 720px) {
+          max-height: var(--summit-room, none);
+          overflow-y: auto;
+          pointer-events: auto;
+        }
+      }
+
+      @media (width <= 720px) {
+        bottom: 6.6rem;
+      }
+    }
+
+    &__centered {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    &__quote {
+      display: grid;
+      align-content: safe center;
+      padding: max(1.8rem, calc(24 * var(--u)));
+
+      blockquote {
+        margin: 0;
+        font-size: 1.6rem;
+        font-style: normal;
+        line-height: 1.55;
+        text-wrap: pretty;
+
+        @media (width <= 720px) {
+          font-size: 1.4rem;
+          line-height: 1.5;
+        }
+      }
+
+      figcaption {
+        margin-top: max(1.4rem, calc(20 * var(--u)));
+        color: #fbdadf;
+        font-size: max(1rem, calc(12 * var(--u)));
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      &--first {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 10.4rem);
+        left: 50%;
+        z-index: 1;
+        background: var(--color-white);
+        border-color: var(--color-charcoal);
+        transform: translateX(-50%);
+
+        figcaption {
+          color: var(--color-pink-dark);
+        }
+      }
+    }
+
+    &__hill {
+      display: grid;
+      gap: max(1.4rem, calc(18 * var(--u)));
+      align-content: safe center;
+      box-sizing: border-box;
+      width: min(112rem, calc(100vw - 3.2rem));
+      max-width: calc(100vw - 3.2rem);
+      padding: max(1.8rem, calc(24 * var(--u)));
+
+      h3 {
+        margin: 0;
+        font-size: max(1.8rem, calc(22 * var(--u)));
+        font-weight: 400;
+        line-height: 1.15;
+      }
+    }
+
+    &__summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 2rem;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    &__ambition {
+      margin: 0;
+      color: var(--accent);
+      font-family: var(--font-secondary);
+      font-size: max(1.4rem, calc(15 * var(--u)));
+      line-height: 1.3;
+      letter-spacing: 0.12em;
+      text-transform: lowercase;
+    }
+
+    &__points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: max(1rem, calc(14 * var(--u)));
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @media (width <= 720px) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    &__point {
+      display: grid;
+      gap: 0.6rem;
+      align-content: start;
+      padding: max(1.2rem, calc(16 * var(--u)));
+      font-size: 1.4rem;
+      line-height: 1.45;
+      text-wrap: pretty;
+      border: 0.1rem solid rgb(var(--fg), 0.45);
+
+      @media (width <= 720px) {
+        font-size: 1.3rem;
+      }
+    }
+
+    &__count {
+      flex-shrink: 0;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    &__claim {
+      display: flex;
+      gap: 0.8em;
+      align-items: baseline;
+      font-family: var(--font-secondary);
+      font-size: 1.4rem;
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: 0.06em;
+      text-transform: lowercase;
+    }
+
+    &__outcome {
+      margin: 0;
+      font-size: max(1rem, calc(11.5 * var(--u)));
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    &__label {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: rgb(var(--fg));
+      font-size: 1.6rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+
+      @media (width <= 720px) {
+        font-size: 1.4rem;
+      }
+    }
+
+    &__label-box {
+      display: block;
+      padding: 0.6rem 1.2rem 0.7rem;
+      background: rgb(var(--box));
+      border: 0.1rem solid var(--border);
+      transition: background-color 0.3s;
+    }
+
+    &__label:global(.is-open) &__label-box {
+      background: #818080;
+    }
+
+    &__label-text {
+      display: inline-block;
+      transform: translateY(0.05rem);
+    }
+
+    &__label-sign {
+      position: relative;
+      display: inline-block;
+      width: 0;
+      height: 0.9rem;
+      margin-left: 0;
+      vertical-align: calc(0.2155em - 0.45rem);
+      opacity: 0;
+      transition:
+        opacity 0.4s,
+        width 0.4s,
+        margin 0.4s;
+
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        background: currentcolor;
+      }
+
+      &::before {
+        width: 0.9rem;
+        height: 0.1rem;
+        transform: translate(-50%, -50%);
+      }
+
+      &::after {
+        width: 0.1rem;
+        height: 0.9rem;
+        transform: translate(-50%, -50%);
+        transition: transform 0.3s;
+      }
+    }
+
+    &__label:global(.is-live) &__label-sign {
+      width: 0.9rem;
+      margin-left: 1rem;
+      opacity: 0.85;
+    }
+
+    &__label:global(.is-open) &__label-sign::after {
+      transform: translate(-50%, -50%) scaleY(0);
+    }
+
+    &__label-stem {
+      width: 0.1rem;
+      height: 3rem;
+      margin-top: 0.8rem;
+      background: rgb(var(--fg));
+      opacity: 0.35;
+    }
+
+    &__rail {
+      top: 50%;
+      right: max(2.4rem, calc(env(safe-area-inset-right, 0px) + 2rem));
+      z-index: 3;
+      display: grid;
+      gap: 1.8rem;
+      justify-items: end;
+      opacity: var(--presence, 0);
+      transform: translateY(-50%);
+      transition: opacity 0.5s;
+
+      &:focus-within {
+        opacity: 1;
+      }
+
+      &:global(.is-hidden):not(:focus-within) button {
+        pointer-events: none;
+      }
+
+      button {
+        @extend %outline;
+
+        all: unset;
+
+        --outline-color: rgb(var(--fg));
+
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        padding: 0.4rem 0;
+        color: var(--mute);
+        font-family: var(--font-secondary);
+        font-size: 1.5rem;
+        letter-spacing: 0.07em;
+        text-transform: lowercase;
+        cursor: pointer;
+        pointer-events: auto;
+        font-synthesis: none;
+
+        &::after {
+          content: '';
+          width: 1.8rem;
+          height: 0.1rem;
+          background: rgb(var(--fg), 0.28);
+          transition:
+            width 0.4s,
+            background 0.4s;
+        }
+
+        &[aria-current='true'] {
+          color: rgb(var(--fg));
+
+          &::after {
+            width: 4.2rem;
+            background: rgb(var(--fg));
+          }
+        }
+      }
+
+      @media (width <= 720px) {
+        display: none;
+      }
+    }
+
+    &__control {
+      right: max(2rem, calc(env(safe-area-inset-right, 0px) + 1.6rem));
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 2rem);
+      z-index: 3;
+
+      button {
+        @extend %outline;
+
+        all: unset;
+
+        --outline-color: rgb(var(--fg));
+
+        padding: 0.6rem 1rem;
+        color: var(--mute);
+        font-family: var(--font-secondary);
+        font-size: 1.1rem;
+        letter-spacing: 0.06em;
+        text-transform: lowercase;
+        cursor: pointer;
+        pointer-events: auto;
+        border: 0.1rem solid rgb(var(--fg), 0.25);
+        font-synthesis: none;
+
+        &:hover {
+          color: rgb(var(--fg));
+        }
+      }
+    }
+
+    &__quote[hidden],
+    &__essay[hidden] {
+      display: none;
+    }
+
+    &__end {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+
+    &__essay {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 2;
+      outline: none;
+      padding: max(9.6rem, calc(117 * var(--u))) 1.6rem max(12rem, calc(150 * var(--u)));
+      color: var(--color-charcoal);
+      background: #fffbe7;
+      cursor: auto;
+      mask-image: linear-gradient(transparent, #000 9rem, #000 calc(100% - 9rem), transparent);
+    }
+
+    &__heading {
+      scroll-margin-top: max(9.6rem, calc(117 * var(--u)));
+      outline: none;
+      position: relative;
+      left: calc(-64 * var(--u));
+      max-width: min(80rem, calc(100vw - 3.2rem));
+      margin: 0 auto;
+      font-size: max(2.5rem, calc(32 * var(--u)));
+      font-weight: 400;
+      line-height: 1.2;
+      text-align: center;
+      text-wrap: balance;
+
+      @media (width <= 720px) {
+        left: 0;
+      }
+    }
+
+    &__deck {
+      position: relative;
+      left: calc(-64 * var(--u));
+      margin: max(3.6rem, calc(56 * var(--u))) auto 0;
+      font-size: max(1.9rem, calc(22.5 * var(--u)));
+      line-height: 1.36;
+      text-align: center;
+
+      @media (width <= 720px) {
+        left: 0;
+      }
+    }
+
+    &__body {
+      position: relative;
+      left: calc(-64 * var(--u));
+      width: min(69rem, 100%);
+      margin: max(4rem, calc(58 * var(--u))) auto 0;
+
+      &:first-child {
+        margin-top: 0;
+      }
+
+      :global(p) {
+        margin: 0;
+        font-size: 1.6rem;
+        line-height: 1.38;
+        text-wrap: pretty;
+
+        @media (width <= 720px) {
+          font-size: 1.5rem;
+        }
+      }
+
+      :global(p + p) {
+        margin-top: 1.38em;
+      }
+
+      :global(em) {
+        font-family: var(--font-text);
+      }
+
+      :global(a) {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .block-animation__note {
+        margin-top: max(4.8rem, calc(68 * var(--u)));
+        font-family: var(--font-text);
+        font-size: 1.35rem;
+        font-style: italic;
+        line-height: 1.5;
+      }
+
+      @media (width <= 720px) {
+        left: 0;
+      }
+    }
+
+    &:global(.is-failed) {
+      height: auto;
+    }
+
+    &:global(.is-failed) &__stage {
+      position: relative;
+    }
+
+    &:global(.is-failed) &__fallback {
+      visibility: visible;
+    }
+
+    &:global(.is-failed) &__essay {
+      position: relative;
+      visibility: visible;
+    }
+  }
+
+  :global(html:not([data-header-theme]):has(main > .block-animation:first-child:not(.is-failed)) [data-header]) {
+    visibility: hidden;
+    opacity: 0;
+  }
+</style>

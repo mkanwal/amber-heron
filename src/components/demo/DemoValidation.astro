@@ -1,0 +1,479 @@
+---
+import { Image } from 'astro:assets'
+import lighthouseMobile from '../../assets/images/validation/lighthouse-mobile.png'
+import lighthouseDesktop from '../../assets/images/validation/lighthouse-desktop.png'
+import wave from '../../assets/images/validation/wave.png'
+import agentReadiness from '../../assets/images/validation/agent-readiness.png'
+
+const keepLastWordsTogether = (text: string) => text.replace(/ (\S+)$/, ' $1')
+
+const tests = [
+  {
+    id: 'lighthouse-mobile',
+    name: 'Lighthouse on mobile',
+    tool: 'Google Lighthouse',
+    result: '94 performance, 100 for the rest',
+    summary:
+      'Google’s own test of speed, accessibility, good practice and search readiness, run as a mid-range phone on a slow mobile connection. Every score is in the green range, and nothing moves around while the page loads.',
+    scores: [
+      {
+        label: 'Performance',
+        value: '94'
+      },
+      {
+        label: 'Accessibility',
+        value: '100'
+      },
+      {
+        label: 'Best practices',
+        value: '100'
+      },
+      {
+        label: 'SEO',
+        value: '100'
+      },
+      {
+        label: 'Agentic browsing',
+        value: '3/3'
+      }
+    ],
+    image: lighthouseMobile,
+    alt: 'Lighthouse report on mobile: Performance 94, Accessibility 100, Best Practices 100, SEO 100 and Agentic Browsing 3 of 3.'
+  },
+  {
+    id: 'lighthouse-desktop',
+    name: 'Lighthouse on desktop',
+    tool: 'Google Lighthouse',
+    result: '100 in every category',
+    summary:
+      'The same test on a computer. The page shows its first content in half a second and is fully ready in under a second, with no delay when people click or scroll.',
+    scores: [
+      {
+        label: 'Performance',
+        value: '100'
+      },
+      {
+        label: 'Accessibility',
+        value: '100'
+      },
+      {
+        label: 'Best practices',
+        value: '100'
+      },
+      {
+        label: 'SEO',
+        value: '100'
+      },
+      {
+        label: 'Agentic browsing',
+        value: '3/3'
+      }
+    ],
+    image: lighthouseDesktop,
+    alt: 'Lighthouse report on desktop: 100 in Performance, Accessibility, Best Practices and SEO, and Agentic Browsing 3 of 3.'
+  },
+  {
+    id: 'wave',
+    name: 'Accessibility',
+    tool: 'WAVE by WebAIM',
+    result: 'No errors, 9.8 out of 10',
+    summary:
+      'An independent accessibility checker from WebAIM, a nonprofit at Utah State University. It found no errors and no contrast problems. Alerts aren’t errors: they point to things only a person can judge, which the manual checks in ACCESSIBILITY.md cover.',
+    scores: [
+      {
+        label: 'Errors',
+        value: '0'
+      },
+      {
+        label: 'Contrast errors',
+        value: '0'
+      },
+      {
+        label: 'Alerts',
+        value: '8'
+      },
+      {
+        label: 'AIM score',
+        value: '9.8/10'
+      }
+    ],
+    image: wave,
+    alt: 'WAVE report: 0 errors, 0 contrast errors, 8 alerts, 48 features, 29 structure items, 129 ARIA items and an AIM score of 9.8 out of 10.'
+  },
+  {
+    id: 'agent-readiness',
+    name: 'AI agent readiness',
+    tool: 'Agent readiness check',
+    result: 'Full marks for a content site',
+    summary:
+      'Checks how well AI agents can find, read and use the site. Florens gets full marks for content and bot access. The 0 is for logins, APIs and agent tools, which only apply to apps and shops that agents act in, so the overall 50 is expected for a site like this.',
+    scores: [
+      {
+        label: 'Content',
+        value: '1/1'
+      },
+      {
+        label: 'Bot access control',
+        value: '2/2'
+      },
+      {
+        label: 'Discoverability',
+        value: '3/4'
+      },
+      {
+        label: 'API, auth, MCP and skills',
+        value: 'Not applicable'
+      }
+    ],
+    image: agentReadiness,
+    alt: 'Agent readiness results for www.florens.bio: overall 50, Level 4 Agent-Integrated, Discoverability 3 of 4, Content 1 of 1, Bot Access Control 2 of 2, API, Auth, MCP and Skill Discovery 0 of 5, and Commerce not checked.'
+  }
+]
+
+const safeguards = [
+  {
+    name: 'On every change',
+    text: 'The automated accessibility check from the Code Checks section tests every page on mobile and desktop. A change that breaks it can’t go live.'
+  },
+  {
+    name: 'By hand',
+    text: 'Keyboard, screen reader, zoom and colour contrast are tested by a person and recorded in <code>ACCESSIBILITY.md</code>, with every WCAG 2.2 AA requirement listed.'
+  },
+  {
+    name: 'With independent tools',
+    text: 'The tools above come from Google, WebAIM and others, not from the team that built the site. Run them again after larger changes to compare with these results.'
+  }
+]
+---
+
+<div class="component-demo-validation">
+  <section class="component-demo-validation__part" aria-labelledby="validation-results">
+    <h3 id="validation-results" class="component-demo-validation__heading">
+      Results
+    </h3>
+
+    <ul class="component-demo-validation__tests">
+      {tests.map((test) => (
+        <li class="component-demo-validation__test">
+          <button
+            class="component-demo-validation__preview"
+            type="button"
+            aria-haspopup="dialog"
+            data-validation-open={test.id}
+          >
+            <Image
+              class="component-demo-validation__thumbnail"
+              src={test.image}
+              alt={test.alt}
+              width={720}
+              sizes="(min-width: 1024px) 36rem, 100vw"
+            />
+
+            <span class="component-demo-validation__zoom">View full size</span>
+          </button>
+
+          <div class="component-demo-validation__content">
+            <p class="component-demo-validation__tool">{test.tool}</p>
+
+            <h4 class="component-demo-validation__name">{test.name}</h4>
+
+            <p class="component-demo-validation__result">{test.result}</p>
+
+            <p class="component-demo-validation__text">{keepLastWordsTogether(test.summary)}</p>
+
+            <dl class="component-demo-validation__scores">
+              {test.scores.map((score) => (
+                <div class="component-demo-validation__score">
+                  <dt>{score.label}</dt>
+
+                  <dd>{score.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <dialog
+            class="component-demo-validation__dialog"
+            aria-label={`${test.name}, full size`}
+            data-validation-dialog={test.id}
+          >
+            <form class="component-demo-validation__bar" method="dialog">
+              <p class="component-demo-validation__caption">{test.name}</p>
+
+              <button class="component-demo-validation__close" type="submit">
+                Close
+              </button>
+            </form>
+
+            <Image class="component-demo-validation__full" src={test.image} alt={test.alt} loading="lazy" />
+          </dialog>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="component-demo-validation__part" aria-labelledby="validation-safeguards">
+    <h3 id="validation-safeguards" class="component-demo-validation__heading">
+      How quality stays this way
+    </h3>
+
+    <dl class="component-demo-validation__safeguards">
+      {safeguards.map((safeguard) => (
+        <div class="component-demo-validation__safeguard">
+          <dt>{safeguard.name}</dt>
+
+          <dd set:html={keepLastWordsTogether(safeguard.text)} />
+        </div>
+      ))}
+    </dl>
+  </section>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-validation-open]').forEach((button) => {
+    const dialog = document.querySelector<HTMLDialogElement>(
+      `[data-validation-dialog="${button.dataset.validationOpen}"]`
+    )
+
+    if (!dialog) {
+      return
+    }
+
+    button.addEventListener('click', () => {
+      dialog.showModal()
+    })
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        dialog.close()
+      }
+    })
+  })
+</script>
+
+<style lang="scss">
+  .component-demo-validation {
+    display: flex;
+    flex-direction: column;
+    gap: 4.8rem;
+
+    &__part {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    &__heading {
+      @extend %text-label;
+
+      margin: 0;
+    }
+
+    &__tests {
+      display: grid;
+      gap: 2rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @include up(lg) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    &__test {
+      display: flex;
+      flex-direction: column;
+      border: 0.1rem solid var(--color-pink-light);
+    }
+
+    &__preview {
+      @extend %outline;
+
+      position: relative;
+      display: block;
+      padding: 0;
+      overflow: hidden;
+      cursor: zoom-in;
+      background-color: var(--color-charcoal);
+      border: 0;
+      border-bottom: 0.1rem solid var(--color-pink-light);
+      aspect-ratio: 16 / 10;
+      outline-offset: -0.4rem;
+
+      &:hover .component-demo-validation__thumbnail {
+        transform: scale(1.02);
+      }
+    }
+
+    &__thumbnail {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      transition: transform 0.3s ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &__zoom {
+      @extend %text-caption;
+
+      position: absolute;
+      right: 1.2rem;
+      bottom: 1.2rem;
+      padding: 0.6rem 1rem;
+      color: var(--color-cosmic-latte);
+      background-color: var(--color-charcoal);
+    }
+
+    &__content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 1.2rem;
+      padding: 2.4rem;
+    }
+
+    &__tool {
+      @extend %text-caption;
+
+      margin: 0;
+      font-size: 1.4rem;
+      opacity: 0.75;
+    }
+
+    &__name {
+      @extend %text-h3;
+
+      margin: 0;
+    }
+
+    &__result {
+      @extend %text-lg;
+
+      margin: 0;
+      color: var(--color-pink-dark);
+    }
+
+    &__text {
+      @extend %text-lg;
+
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    &__scores {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin: auto 0 0;
+      padding-top: 0.8rem;
+    }
+
+    &__score {
+      display: flex;
+      gap: 0.8rem;
+      align-items: baseline;
+      padding: 0.6rem 1.2rem;
+      border: 0.1rem solid var(--color-pink-light);
+      border-radius: 10rem;
+
+      dt {
+        @extend %text-md;
+      }
+
+      dd {
+        @extend %text-md;
+
+        margin: 0;
+        font-weight: 700;
+      }
+    }
+
+    &__dialog {
+      width: min(100rem, calc(100vw - 3.2rem));
+      max-width: none;
+      max-height: calc(100dvh - 3.2rem);
+      padding: 0;
+      overflow: auto;
+      color: var(--color-charcoal);
+      background-color: var(--color-cosmic-latte);
+      border: 0;
+
+      &::backdrop {
+        background-color: rgb(0 0 0 / 75%);
+      }
+    }
+
+    &__bar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      gap: 1.6rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 1.6rem;
+      background-color: var(--color-cosmic-latte);
+      border-bottom: 0.1rem solid var(--color-pink-light);
+    }
+
+    &__caption {
+      @extend %text-label;
+
+      margin: 0;
+    }
+
+    &__close {
+      @extend %outline;
+      @extend %text-md;
+
+      padding: 0.6rem 1.4rem;
+      color: var(--color-charcoal);
+      cursor: pointer;
+      background: transparent;
+      border: 0.1rem solid var(--color-charcoal);
+      border-radius: 10rem;
+    }
+
+    &__full {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    &__safeguards {
+      display: grid;
+      gap: 2rem;
+      margin: 0;
+
+      @include up(lg) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    &__safeguard {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+
+      dt {
+        @extend %text-h3;
+      }
+
+      dd {
+        @extend %text-lg;
+
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      :global(code) {
+        font-size: 0.85em;
+      }
+    }
+  }
+</style>

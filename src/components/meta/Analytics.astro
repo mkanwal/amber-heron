@@ -1,0 +1,17 @@
+---
+import { GA_ID } from 'astro:env/server'
+---
+
+{GA_ID && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+    <script is:inline define:vars={{ id: GA_ID }}>
+      window.dataLayer = window.dataLayer || []
+      window.gtag = function gtag() {
+        window.dataLayer.push(arguments)
+      }
+      window.gtag('js', new Date())
+      window.gtag('config', id)
+    </script>
+  </>
+)}

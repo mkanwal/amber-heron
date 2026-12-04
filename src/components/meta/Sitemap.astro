@@ -1,0 +1,5 @@
+---
+import { SITE_INDEXING } from 'astro:env/server'
+---
+
+{SITE_INDEXING && <link rel="sitemap" href="/sitemap.xml" />}

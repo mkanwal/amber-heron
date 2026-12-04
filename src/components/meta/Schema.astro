@@ -1,0 +1,82 @@
+---
+import type { ImageMetadata } from 'astro'
+import { SITE_LOCALE, SITE_NAME, SITE_URL } from 'astro:env/server'
+import { header } from '../../header.config'
+import { footer } from '../../footer.config'
+
+interface Props {
+  title: string
+  description: string
+  canonical?: string
+  image?: {
+    src: ImageMetadata | string
+    alt: string
+  }
+  updatedAt?: Date
+}
+
+const { title, description, canonical, image, updatedAt } = Astro.props
+
+const url = (path: string) => new URL(path, SITE_URL).href
+
+const website = url('/#website')
+const organization = url('/#organization')
+const page = url(canonical ?? Astro.url.pathname)
+
+const profiles = footer.social.map((profile) => profile.url).filter((link) => new URL(link).pathname !== '/')
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': website,
+      name: SITE_NAME,
+      alternateName: header.name,
+      url: url('/'),
+      inLanguage: SITE_LOCALE.replace('_', '-'),
+      publisher: {
+        '@id': organization
+      }
+    },
+    {
+      '@type': 'Organization',
+      '@id': organization,
+      name: header.name,
+      alternateName: SITE_NAME,
+      url: url('/'),
+      logo: {
+        '@type': 'ImageObject',
+        url: url('/web-app-manifest-512x512.png'),
+        width: 512,
+        height: 512
+      },
+      location: footer.locations.map((location) => ({
+        '@type': 'Place',
+        name: location
+      })),
+      sameAs: profiles.length > 0 ? profiles : undefined
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${page}#webpage`,
+      url: page,
+      name: title,
+      description,
+      inLanguage: SITE_LOCALE.replace('_', '-'),
+      isPartOf: {
+        '@id': website
+      },
+      about: {
+        '@id': organization
+      },
+      primaryImageOfPage: image ? url(typeof image.src === 'string' ? image.src : image.src.src) : undefined,
+      dateModified: updatedAt ? updatedAt.toISOString() : undefined
+    }
+  ]
+}
+
+const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c')
+---
+
+<script is:inline type="application/ld+json" set:html={jsonLd} />

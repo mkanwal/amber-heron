@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Link from '../components/Link.astro'
+---
+
+<Layout title="Page not found | Florens" description="The page you are looking for does not exist." noindex nofollow>
+  <main class="page-not-found -wrapper">
+    <h1 class="-text-h1">Page not found</h1>
+
+    <p class="-text-lg">The page you are looking for does not exist or has been moved.</p>
+
+    <Link class="page-not-found__link" label="Go to homepage" href="/" />
+  </main>
+</Layout>
+
+<style lang="scss">
+  .page-not-found {
+    display: flex;
+    flex-direction: column;
+    gap: 3.2rem;
+    align-items: flex-start;
+    padding: 16rem 0;
+
+    @include down(sm) {
+      padding: 8rem 0;
+    }
+
+    :global(.page-not-found__link) {
+      padding: 2rem 7.4rem;
+      font-size: 1.44rem;
+
+      @include down(sm) {
+        padding-right: 3.2rem;
+        padding-left: 3.2rem;
+      }
+    }
+  }
+</style>

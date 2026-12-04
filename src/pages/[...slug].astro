@@ -1,0 +1,71 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { getCollection, render } from 'astro:content'
+import Layout from '../layouts/Layout.astro'
+import { blocks } from '../blocks'
+
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('pages')
+
+  return pages.map((page) => ({
+    params: {
+      slug: page.id === 'home' ? undefined : page.id
+    },
+    props: {
+      page
+    }
+  }))
+}) satisfies GetStaticPaths
+
+const { page } = Astro.props
+const { Content } = await render(page)
+const { seo, date } = page.data
+---
+
+<Layout {...seo} updatedAt={date.updated}>
+  <main class="layout-page -wrapper prose">
+    <Content components={blocks} />
+  </main>
+</Layout>
+
+<style lang="scss">
+  .layout-page {
+    $gap: 16rem;
+    $gap-sm: 6rem;
+    $text: ':not([class^="block-"], script, style)';
+
+    display: flex;
+    flex-direction: column;
+    gap: $gap;
+    padding: 8rem 0;
+
+    @include down(sm) {
+      gap: $gap-sm;
+      padding: 4rem 0;
+    }
+
+    // Plain Markdown text: a centered column with a readable line length.
+    :global(> #{$text}) {
+      width: 100%;
+      max-width: 72rem;
+      margin-right: auto;
+      margin-left: auto;
+      padding-right: 1rem;
+      padding-left: 1rem;
+    }
+
+    // Text that follows text uses the normal text spacing instead of the gap between blocks.
+    :global(> #{$text} + #{$text}) {
+      margin-top: -$gap;
+
+      @include down(sm) {
+        margin-top: -$gap-sm;
+      }
+    }
+
+    // Text right before a block keeps only the gap between blocks.
+    :global(> #{$text}:has(+ [class^='block-'])) {
+      margin-bottom: 0;
+    }
+  }
+</style>

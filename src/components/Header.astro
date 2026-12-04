@@ -1,0 +1,434 @@
+---
+import Wordmark from '../assets/images/wordmark.svg'
+import Menu from '../assets/icons/menu.svg'
+import Close from '../assets/icons/close.svg'
+import { header } from '../header.config'
+
+const { name, definition, navigation } = header
+
+const format = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+
+const path = Astro.url.pathname
+
+const relFor = (target: string | undefined) => (target === '_blank' ? 'noopener noreferrer' : undefined)
+
+const currentFor = (href: string) => (href === path ? 'page' : undefined)
+---
+
+<header class="component-header" data-header>
+  <div class="component-header__bar -wrapper">
+    <a class="component-header__logo" href="/" aria-label={`${name}, homepage`}>
+      <Wordmark class="component-header__mark" aria-hidden="true" />
+
+      {definition && (
+        <span class="component-header__definition" aria-hidden="true">
+          <span set:html={format(definition.type)} />
+
+          <span set:html={format(definition.meaning)} />
+        </span>
+      )}
+    </a>
+
+    {navigation.length > 0 && (
+      <>
+        <button
+          class="component-header__menu"
+          type="button"
+          aria-expanded="false"
+          aria-controls="header-navigation"
+          aria-label="Open menu"
+          data-header-menu
+        >
+          <Menu class="component-header__icon component-header__icon--open" aria-hidden="true" />
+          <Close class="component-header__icon component-header__icon--close" aria-hidden="true" />
+        </button>
+
+        <nav class="component-header__navigation" id="header-navigation" aria-label="Main" data-header-navigation>
+          <ul class="component-header__links">
+            {navigation.map((item, index) => {
+              const sections = item.sections === undefined ? [] : item.sections
+              const sectionsId = `header-sections-${index}`
+
+              return (
+                <li class="component-header__item" data-header-item>
+                  <a
+                    class:list={['component-header__link', sections.length > 0 && 'component-header__link--mobile']}
+                    href={item.href}
+                    target={item.target}
+                    rel={relFor(item.target)}
+                    aria-current={currentFor(item.href)}
+                  >
+                    {item.label}
+                  </a>
+
+                  {sections.length > 0 && (
+                    <>
+                      <button
+                        class="component-header__link component-header__toggle"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls={sectionsId}
+                        data-header-toggle
+                      >
+                        {item.label}
+                      </button>
+
+                      <ul class="component-header__sections" id={sectionsId} hidden data-header-sections>
+                        {sections.map((section) => (
+                          <li>
+                            <a
+                              class="component-header__link"
+                              href={section.href}
+                              target={section.target}
+                              rel={relFor(section.target)}
+                            >
+                              {section.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      </>
+    )}
+  </div>
+</header>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-header]').forEach((root) => {
+    const menu = root.querySelector<HTMLButtonElement>('[data-header-menu]')
+    const navigation = root.querySelector<HTMLElement>('[data-header-navigation]')
+    const desktop = window.matchMedia('(min-width: 768px)')
+
+    if (!menu || !navigation) {
+      return
+    }
+
+    const setMenu = (open: boolean) => {
+      root.classList.toggle('is-open', open)
+      document.documentElement.classList.toggle('is-locked', open)
+      menu.setAttribute('aria-expanded', String(open))
+      menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
+    }
+
+    const setSections = (toggle: HTMLButtonElement, open: boolean) => {
+      const sections = document.getElementById(toggle.getAttribute('aria-controls') || '')
+
+      if (!sections) {
+        return
+      }
+
+      toggle.setAttribute('aria-expanded', String(open))
+      sections.hidden = !open
+    }
+
+    const toggles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-header-toggle]'))
+
+    const closeSections = () => {
+      toggles.forEach((toggle) => setSections(toggle, false))
+    }
+
+    menu.addEventListener('click', () => {
+      setMenu(!root.classList.contains('is-open'))
+    })
+
+    toggles.forEach((toggle) => {
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') !== 'true'
+
+        closeSections()
+        setSections(toggle, open)
+      })
+    })
+
+    navigation.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) {
+        closeSections()
+        setMenu(false)
+      }
+    })
+
+    root.addEventListener('focusout', (event) => {
+      if (!(event.relatedTarget instanceof Node) || !root.contains(event.relatedTarget)) {
+        closeSections()
+      }
+    })
+
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !root.contains(event.target)) {
+        closeSections()
+      }
+    })
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') {
+        return
+      }
+
+      const open = toggles.find((toggle) => toggle.getAttribute('aria-expanded') === 'true')
+
+      if (open) {
+        closeSections()
+        open.focus()
+      }
+
+      if (root.classList.contains('is-open')) {
+        setMenu(false)
+        menu.focus()
+      }
+    })
+
+    desktop.addEventListener('change', () => {
+      closeSections()
+      setMenu(false)
+    })
+  })
+</script>
+
+<style lang="scss">
+  .component-header {
+    --header-fg: color-mix(in srgb, var(--color-cosmic-latte) calc(var(--header-ink, 0) * 100%), var(--color-charcoal));
+    --header-bg: color-mix(
+      in srgb,
+      var(--color-charcoal) calc(var(--header-dark, 0) * 100%),
+      var(--color-cosmic-latte)
+    );
+    --header-border: var(--header-fg);
+    --outline-color: var(--header-fg);
+
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    letter-spacing: 0;
+    color: var(--header-fg);
+    background-color: var(--header-bg);
+    border-bottom: 0.1rem solid var(--header-border);
+    transition: opacity 0.4s ease;
+
+    @include down(md) {
+      &:not(:global(.is-open)) {
+        --header-border: var(--color-charcoal);
+      }
+    }
+
+    :global(html[data-header-theme='hidden']) &:not(:focus-within, :global(.is-open)) {
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &__bar {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      justify-content: space-between;
+      height: calc(var(--header-height) - 0.1rem);
+      padding: 0 1rem;
+
+      @include up(md) {
+        padding: 0 3rem;
+      }
+    }
+
+    &__logo {
+      @extend %outline;
+
+      position: relative;
+      display: block;
+      flex-shrink: 0;
+      width: 8.9rem;
+      color: inherit;
+
+      @media (hover: hover) {
+        &:hover .component-header__definition {
+          visibility: visible;
+          opacity: 1;
+        }
+      }
+    }
+
+    &__definition {
+      position: absolute;
+      top: calc(100% + 2.4rem);
+      left: 0;
+      display: grid;
+      padding: 0.8rem 1.4rem;
+      color: var(--color-charcoal);
+      font-family: var(--font-primary);
+      font-size: 1.4rem;
+      line-height: 1.35;
+      white-space: nowrap;
+      visibility: hidden;
+      pointer-events: none;
+      background-color: var(--color-white);
+      border: 0.1rem solid var(--color-charcoal);
+      opacity: 0;
+      transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+
+      :global(em) {
+        color: var(--color-pink-dark);
+        font-family: var(--font-text);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &__mark {
+      display: block;
+      width: 100%;
+      height: auto;
+      fill: currentcolor;
+    }
+
+    &__menu {
+      @extend %outline;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 4.4rem;
+      height: 4.4rem;
+      margin-right: -1.3rem;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      background: none;
+      border: 0;
+
+      @include up(md) {
+        display: none;
+      }
+    }
+
+    &__icon {
+      display: block;
+      width: 2.656rem;
+      height: auto;
+
+      &--close {
+        display: none;
+        width: 2.4rem;
+      }
+    }
+
+    &:global(.is-open) &__icon--open {
+      display: none;
+    }
+
+    &:global(.is-open) &__icon--close {
+      display: block;
+    }
+
+    &__navigation {
+      @include down(md) {
+        position: fixed;
+        inset: var(--header-height) 0 0 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+        background-color: var(--header-bg);
+      }
+    }
+
+    &:global(.is-open) &__navigation {
+      display: flex;
+    }
+
+    &__links {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @include up(md) {
+        flex-direction: row;
+        gap: 4rem;
+      }
+    }
+
+    &__item {
+      position: relative;
+    }
+
+    &__link {
+      @extend %font-secondary;
+      @extend %outline;
+
+      display: block;
+      padding: 0;
+      font-size: 1.8rem;
+      line-height: 2.2rem;
+      color: inherit;
+      text-align: left;
+      text-transform: lowercase;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      transition: color 0.2s ease;
+
+      &:hover,
+      &[aria-expanded='true'] {
+        color: var(--color-pink-dark);
+      }
+
+      &--mobile {
+        @include up(md) {
+          display: none;
+        }
+      }
+    }
+
+    &__toggle,
+    &__sections {
+      @include down(md) {
+        display: none;
+      }
+    }
+
+    &__sections {
+      position: absolute;
+      top: calc(100% + 2rem);
+      left: -2.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      min-width: 26.2rem;
+      margin: 0;
+      padding: 2rem 4rem 2rem 2rem;
+      list-style: none;
+      background-color: var(--header-bg);
+      border: 0.1rem solid var(--header-border);
+
+      &[hidden] {
+        display: none;
+      }
+    }
+  }
+
+  :global(html.is-locked body) {
+    overflow: hidden;
+  }
+</style>

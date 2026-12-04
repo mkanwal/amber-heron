@@ -1,0 +1,327 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { Image } from 'astro:assets'
+import flowerGreyscale from '../assets/images/flower/flower-greyscale.png'
+import flowerColour from '../assets/images/flower/flower.png'
+import Separator from '../components/Separator.astro'
+import Button from '../components/Button.astro'
+import ContactForm from '../components/ContactForm.astro'
+
+interface Props extends HTMLAttributes<'section'> {
+  heading: string
+  text?: string
+  note?: {
+    word: string
+    text: string
+  }
+  label?: string
+  email: string
+  button?: string
+}
+
+const {
+  heading,
+  text,
+  note,
+  label = 'Our contact information',
+  email,
+  button = 'Get in touch',
+  class: className,
+  ...attributes
+} = Astro.props
+
+const formId = `contact-form-${crypto.randomUUID().slice(0, 8)}`
+
+const noteId = `contact-note-${formId.slice(-8)}`
+
+const noteAt = text && note ? text.lastIndexOf(note.word) : -1
+
+const before = text && noteAt >= 0 ? text.slice(0, noteAt) : text
+
+const after = text && note && noteAt >= 0 ? text.slice(noteAt + note.word.length) : ''
+---
+
+<section class:list={['block-contact', className]} data-contact {...attributes}>
+  <Separator label={heading} />
+
+  <div class="block-contact__content">
+    {text && (
+      <p class="block-contact__text">
+        {before}
+        {note && noteAt >= 0 && (
+          <span class="block-contact__term">
+            <button class="block-contact__word" type="button" aria-describedby={noteId}>
+              {note.word}
+            </button>
+
+            <span class="block-contact__note" id={noteId} role="tooltip">
+              {note.text}
+            </span>
+          </span>
+        )}
+        {after}
+      </p>
+    )}
+
+    <p class="block-contact__info">
+      <span class="block-contact__label">{label}</span>
+
+      <a class="block-contact__email" href={`mailto:${email}`}>
+        {email}
+      </a>
+    </p>
+  </div>
+
+  <div class="block-contact__flower" data-contact-flower>
+    <Image class="block-contact__image" src={flowerGreyscale} alt="" widths={[177, 354]} sizes="17.7rem" />
+    <Image
+      class="block-contact__image block-contact__image--colour"
+      src={flowerColour}
+      alt=""
+      widths={[177, 354]}
+      sizes="17.7rem"
+    />
+  </div>
+
+  <Button class="block-contact__button" label={button} aria-expanded="false" aria-controls={formId} data-contact-open />
+
+  <ContactForm id={formId} class="block-contact__form" email={email} hidden />
+</section>
+
+<script>
+  const flowerObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          flowerObserver.unobserve(entry.target)
+        }
+      })
+    },
+    { rootMargin: '-45% 0px -45% 0px' }
+  )
+
+  document.querySelectorAll<HTMLElement>('[data-contact-flower]').forEach((flower) => {
+    flowerObserver.observe(flower)
+  })
+
+  document.querySelectorAll<HTMLElement>('[data-contact]').forEach((root) => {
+    const button = root.querySelector<HTMLButtonElement>('[data-contact-open]')
+    const form = root.querySelector<HTMLFormElement>('[data-contact-form]')
+
+    if (!button || !form) {
+      return
+    }
+
+    const open = () => {
+      button.hidden = true
+      button.setAttribute('aria-expanded', 'true')
+      form.hidden = false
+      form.querySelector<HTMLElement>('input, textarea')?.focus()
+    }
+
+    const close = () => {
+      form.hidden = true
+      button.hidden = false
+      button.setAttribute('aria-expanded', 'false')
+      button.focus()
+    }
+
+    button.addEventListener('click', open)
+
+    form.addEventListener('contact-form:cancel', close)
+
+    form.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        form.reset()
+        close()
+      }
+    })
+  })
+</script>
+
+<style lang="scss">
+  .block-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 5.9rem;
+    align-items: center;
+    width: 100%;
+    max-width: 116.1rem;
+    margin: 0 auto;
+    color: var(--color-charcoal);
+    text-align: center;
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      gap: 5.1rem;
+      align-items: center;
+      max-width: 92.9rem;
+    }
+
+    &__text {
+      @extend %font-text;
+
+      margin: 0;
+      font-size: 2.4rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+
+      @include down(md) {
+        position: relative;
+        max-width: 31.5rem;
+      }
+    }
+
+    &__term {
+      position: relative;
+      display: inline-block;
+
+      @include down(md) {
+        position: static;
+        display: inline;
+      }
+    }
+
+    &__word {
+      @extend %outline;
+
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: default;
+      background: none;
+      border: 0;
+      transition: color 0.25s ease;
+    }
+
+    &__term:hover &__word,
+    &__word:focus {
+      color: var(--color-pink-dark);
+    }
+
+    &__note {
+      position: absolute;
+      top: calc(100% + 0.8rem);
+      left: 50%;
+      z-index: 1;
+      width: max-content;
+      max-width: min(40rem, 100vw - 4rem);
+      padding: 0.8rem 1.4rem;
+      font-family: var(--font-primary);
+      font-size: 1.4rem;
+      line-height: 1.35;
+      letter-spacing: 0;
+      text-align: center;
+      text-wrap: balance;
+      visibility: hidden;
+      pointer-events: none;
+      background-color: var(--color-white);
+      border: 0.1rem solid var(--color-charcoal);
+      opacity: 0;
+      transform: translateX(-50%);
+      transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &__term:hover &__note,
+    &__word:focus + &__note {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    &__info {
+      @extend %font-secondary;
+
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      align-items: baseline;
+      justify-content: center;
+      margin: 0;
+      font-size: 2rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      text-transform: lowercase;
+
+      @include down(md) {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+
+    &__label {
+      @include up(md) {
+        &::after {
+          content: ' /';
+        }
+      }
+    }
+
+    &__flower {
+      display: grid;
+      width: 17.7rem;
+    }
+
+    &__image {
+      grid-area: 1 / 1;
+      width: 100%;
+      height: auto;
+
+      &--colour {
+        opacity: 0;
+        transition: opacity 4s ease-in-out 0.3s;
+      }
+    }
+
+    &__flower:global(.is-visible) &__image--colour {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &__image--colour {
+        transition: none;
+      }
+    }
+
+    :global(.block-contact__button) {
+      padding: 2rem 7.4rem;
+      font-size: 1.44rem;
+
+      @include down(md) {
+        width: 100%;
+        max-width: 27.6rem;
+      }
+
+      @include down(sm) {
+        padding-right: 3.2rem;
+        padding-left: 3.2rem;
+      }
+    }
+
+    :global(.block-contact__button[hidden]) {
+      display: none;
+    }
+
+    &__email {
+      @extend %outline;
+
+      color: var(--color-pink-dark);
+      text-decoration: none;
+      border-bottom: 0.1rem solid currentcolor;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--color-charcoal);
+      }
+    }
+  }
+</style>

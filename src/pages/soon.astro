@@ -1,0 +1,59 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Wordmark from '../assets/images/wordmark.svg'
+import preview from '../content/pages/home/images/florens-institute.png'
+---
+
+<Layout
+  title="Florens | A frontier ethics lab"
+  description="Florens is a frontier ethics lab built to raise humanity’s moral and scientific ambition and to catalyze the evolution of human biology and philosophy."
+  image={{
+    src: preview,
+    alt: 'Florens logo with the tagline “A frontier ethics lab built to raise humanity’s moral and scientific ambition.”'
+  }}
+  header={false}
+  footer={false}
+>
+  <main class="page-splash">
+    <h1 class="page-splash__heading">
+      <Wordmark class="page-splash__logo" role="img" aria-label="Florens" />
+    </h1>
+
+    <p class="page-splash__text">Coming soon</p>
+  </main>
+</Layout>
+
+<style lang="scss">
+  :global(body) {
+    background-color: var(--color-charcoal);
+  }
+
+  .page-splash {
+    display: flex;
+    flex-direction: column;
+    gap: 3.2rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 4rem 2.4rem;
+    color: var(--color-cosmic-latte);
+    background-color: var(--color-charcoal);
+
+    &__heading {
+      margin: 0;
+      line-height: 0;
+    }
+
+    &__logo {
+      width: min(28rem, 70vw);
+      height: auto;
+      fill: currentcolor;
+    }
+
+    &__text {
+      @extend %text-label;
+
+      margin: 0;
+    }
+  }
+</style>

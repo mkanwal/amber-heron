@@ -1,0 +1,45 @@
+---
+import type { ComponentProps } from 'astro/types'
+import Analytics from '../components/meta/Analytics.astro'
+import SEO from '../components/meta/SEO.astro'
+import Sitemap from '../components/meta/Sitemap.astro'
+import Schema from '../components/meta/Schema.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import '../assets/styles/global.scss'
+
+type Props = ComponentProps<typeof SEO> & {
+  header?: boolean
+  footer?: boolean
+}
+
+const { header = true, footer = true, ...seo } = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <Analytics />
+    <link rel="preload" href="/fonts/CMGraded10-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/CMGraded10-Slanted.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/CMGraded12-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Florens" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="generator" content={Astro.generator} />
+    <SEO {...seo} />
+    <Sitemap />
+    <Schema {...seo} />
+  </head>
+
+  <body>
+    {header && <Header />}
+    <slot />
+    {footer && <Footer />}
+  </body>
+</html>

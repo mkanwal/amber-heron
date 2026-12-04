@@ -1,0 +1,1097 @@
+---
+import type { ComponentProps } from 'astro/types'
+import Layout from '../layouts/Layout.astro'
+import DemoSection from '../components/demo/DemoSection.astro'
+import Button from '../components/Button.astro'
+import ContactForm from '../components/ContactForm.astro'
+import Link from '../components/Link.astro'
+import Quote from '../components/Quote.astro'
+import Separator from '../components/Separator.astro'
+import Tag from '../components/Tag.astro'
+import About from '../blocks/About.astro'
+import Animation from '../blocks/Animation.astro'
+import Contact from '../blocks/Contact.astro'
+import Library from '../blocks/Library.astro'
+import Questions from '../blocks/Questions.astro'
+import Team from '../blocks/Team.astro'
+import Work from '../blocks/Work.astro'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import DemoColors from '../components/demo/DemoColors.astro'
+import DemoAgents from '../components/demo/DemoAgents.astro'
+import DemoCodeChecks from '../components/demo/DemoCodeChecks.astro'
+import DemoCollection from '../components/demo/DemoCollection.astro'
+import DemoInstructions from '../components/demo/DemoInstructions.astro'
+import DemoPreview from '../components/demo/DemoPreview.astro'
+import DemoProps from '../components/demo/DemoProps.astro'
+import DemoTypography from '../components/demo/DemoTypography.astro'
+import DemoValidation from '../components/demo/DemoValidation.astro'
+
+const animation: ComponentProps<typeof Animation> = {
+  name: 'flor·ens',
+  tagline: 'A frontier ethics lab built to raise humanity’s moral and scientific ambition.',
+  meaning: {
+    type: '*adj.* Latin',
+    meaning: 'flourishing, blooming, prosperous'
+  },
+  motto: 'Towards a new renaissance in\nethics, science, and philosophy',
+  roots: [
+    {
+      word: 'alth·',
+      type: '*verb.* Greek',
+      meaning: 'to heal; to grow stronger'
+    },
+    {
+      word: '·thea',
+      type: '*noun.* Greek',
+      meaning: 'the one from God'
+    }
+  ],
+  quotes: [
+    {
+      text: '“Life can be wonderful as well as terrible, and we shall increasingly have the power to make life good. Since human history may be only just beginning, we can expect that future humans, or supra-humans, may achieve some great goods that we cannot now even imagine. In Nietzsche’s words, there has never been such a new dawn and clear horizon, and such an open sea.”',
+      cite: 'Derek Parfit, On What Matters'
+    },
+    {
+      text: '“But there is a crucial difference between the human condition and Russian roulette: the probability of winning at Russian roulette is unaffected by anything that the player may think or do. Within its rules, it is a game of pure chance. In contrast, the future of civilization depends entirely on what we think and do. If civilization falls, that will not be something that just happens to us: it will be the outcome of choices that people make. If civilization survives, that will be because people succeed in solving the problems of survival, and that too will not have happened by chance.”',
+      cite: 'David Deutsch, The Beginning of Infinity: Explanations That Transform the World'
+    }
+  ],
+  hills: [
+    {
+      title: 'The world we accept',
+      ambition: 'Low Moral & Scientific Ambition',
+      points: [
+        {
+          title: 'Humanity has reached its limits.',
+          text: 'Our biological intelligence, longevity, and moral capabilities are fundamentally constrained. The future belongs to minds greater than ours.'
+        },
+        {
+          title: 'Progress requires surrender.',
+          text: 'To conquer disease, achieve higher intelligence, and better governance, we must give up human agency and entrust our future to ASI.'
+        },
+        {
+          title: 'The future is not ours to shape.',
+          text: 'Humanity is too flawed to deserve the future it desires. We must renounce our exceptionalist hubris, our foolish ambition, and bequeath the future to our worthier successors.'
+        }
+      ],
+      outcome: '*Memento mori:* Remember you must die.',
+      label: 'The world we accept'
+    },
+    {
+      title: 'The world we could build',
+      ambition: 'High Moral & Scientific Ambition',
+      points: [
+        {
+          title: 'Human flourishing is just beginning.',
+          text: 'We are not the perfected end product of evolution, nor mere biological bootloaders for ASI. We have barely explored the vast possibilities of human intelligence, longevity, creativity, and moral progress.'
+        },
+        {
+          title: 'Real progress depends on human agency.',
+          text: 'We reject the false dichotomy between curing disease and surrendering our authorship over the future. AI must empower humans to flourish, not make us passive spectators of alien histories.'
+        },
+        {
+          title: 'The future is ours to shape.',
+          text: 'We must resist fatalism, celebrate human life, and take responsibility for the hard work of ethics, science, art, and governance. The New Humanism is not a nostalgic defense of human nature as it exists today, but the quest to decipher and better humanity.'
+        }
+      ],
+      outcome: '*Memento vivere:* Remember you must live.',
+      label: 'The world we could build'
+    }
+  ],
+  figures: ['Fig. I — Bloom', 'Fig. II — Florens', 'Fig. III — Global Maximum'],
+  captions: [
+    'AI has transformed our understanding of what is possible.',
+    'Our understanding of what is *good* has not kept pace.'
+  ],
+  heading:
+    'Florens is a new type of institute built to catalyze the evolution of human biology, philosophy, and ambition',
+  deck: 'AI has transformed our understanding of what is possible.\nOur understanding of what is *good* has not kept pace.',
+  note: '[i] Peter Thiel, “The Straussian Moment,” in Politics and Apocalypse, ed. Robert Hamerton-Kelly (East Lansing: Michigan State University Press, 2007), 189–218.'
+}
+
+const groups = [
+  {
+    id: 'foundations',
+    title: 'Foundations',
+    items: [
+      {
+        id: 'colors',
+        title: 'Colors'
+      },
+      {
+        id: 'typography',
+        title: 'Typography'
+      }
+    ]
+  },
+  {
+    id: 'components',
+    title: 'Components',
+    items: [
+      {
+        id: 'button',
+        title: 'Button'
+      },
+      {
+        id: 'contact-form',
+        title: 'Contact form'
+      },
+      {
+        id: 'footer',
+        title: 'Footer'
+      },
+      {
+        id: 'header',
+        title: 'Header'
+      },
+      {
+        id: 'link',
+        title: 'Link'
+      },
+      {
+        id: 'quote',
+        title: 'Quote'
+      },
+      {
+        id: 'separator',
+        title: 'Separator'
+      },
+      {
+        id: 'tag',
+        title: 'Tag'
+      }
+    ]
+  },
+  {
+    id: 'blocks',
+    title: 'Blocks',
+    items: [
+      {
+        id: 'blocks-overview',
+        title: 'Instructions'
+      },
+      {
+        id: 'about',
+        title: 'About'
+      },
+      {
+        id: 'animation',
+        title: 'Animation'
+      },
+      {
+        id: 'contact',
+        title: 'Contact'
+      },
+      {
+        id: 'library',
+        title: 'Library'
+      },
+      {
+        id: 'questions-block',
+        title: 'Questions'
+      },
+      {
+        id: 'side-navigation',
+        title: 'Side navigation'
+      },
+      {
+        id: 'team',
+        title: 'Team'
+      },
+      {
+        id: 'work-block',
+        title: 'Work'
+      }
+    ]
+  },
+  {
+    id: 'collections',
+    title: 'Collections',
+    items: [
+      {
+        id: 'collections-overview',
+        title: 'Instructions'
+      },
+      {
+        id: 'people',
+        title: 'People'
+      },
+      {
+        id: 'work',
+        title: 'Work'
+      },
+      {
+        id: 'pages',
+        title: 'Pages'
+      },
+      {
+        id: 'questions',
+        title: 'Questions'
+      }
+    ]
+  },
+  {
+    id: 'modules',
+    title: 'Modules',
+    items: [
+      {
+        id: 'seo',
+        title: 'SEO'
+      },
+      {
+        id: 'analytics',
+        title: 'Analytics'
+      }
+    ]
+  },
+  {
+    id: 'releases',
+    title: 'Releases',
+    items: [
+      {
+        id: 'changes',
+        title: 'Changes'
+      },
+      {
+        id: 'code-checks',
+        title: 'Code Checks'
+      },
+      {
+        id: 'validation',
+        title: 'Validation'
+      },
+      {
+        id: 'ai-agents',
+        title: 'AI Agents'
+      }
+    ]
+  }
+]
+---
+
+<Layout
+  title="Demo"
+  description="Overview of the site’s components and styles."
+  noindex
+  nofollow
+  header={false}
+  footer={false}
+>
+  <main class="block-demo -wrapper">
+    <header class="block-demo__intro">
+      <h1 class="block-demo__title">Demo</h1>
+
+      <p class="block-demo__lead">
+        This page shows all parts of the website: base styles, components, blocks, content collections, modules and
+        releases notes. Use it to see how each part looks and how to use it in code. You can link to any title on this
+        page. Keep it up to date: when you add or change a component, block, collection or module, update its section
+        here in the same change.
+      </p>
+
+      <nav class="block-demo__index" aria-label="Demo contents">
+        {groups.map((group) => (
+          <div class="block-demo__index-group">
+            <a class="block-demo__index-title" href={`#${group.id}`}>
+              {group.title}
+            </a>
+
+            {group.items.length > 0 ? (
+              <ul>
+                {group.items.map((item) => (
+                  <li>
+                    <a href={`#${item.id}`}>{item.title}</a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Coming soon</p>
+            )}
+          </div>
+        ))}
+      </nav>
+    </header>
+
+    <div id="foundations" class="block-demo__group">
+      <DemoSection
+        group="foundations"
+        id="colors"
+        title="Colors"
+        description="All colours used on the website. Each colour has a CSS variable. Use the variable in code, not the hex value. Example: <code>color: var(--color-charcoal);</code>"
+      >
+        <DemoColors />
+      </DemoSection>
+
+      <DemoSection
+        group="foundations"
+        id="typography"
+        title="Typography"
+        description="The fonts and text sizes used on the website. Each text size has a class for HTML (<code>.-text-*</code>) and a Sass placeholder for components (<code>%text-*</code>). Sizes are in pixels. The root font size is 10px, so 1rem = 10px."
+      >
+        <DemoTypography />
+      </DemoSection>
+    </div>
+
+    <div id="components" class="block-demo__group">
+      <DemoSection
+        group="components"
+        id="button"
+        path="src/components/Button.astro"
+        title="Button"
+        description="Button that runs an action on the current page, like sending a form or opening a panel. Use it for actions, and use Link, which looks the same, to go to another page. Set the text with <code>label</code>, the behaviour with <code>type</code>, and the look with <code>variant</code> and <code>size</code>."
+      >
+        <div class="block-demo__component">
+          <DemoPreview>
+            <Button label="Play" />
+
+            <Button label="Play" variant="secondary" />
+          </DemoPreview>
+
+          <DemoProps component="button" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="components"
+        id="contact-form"
+        path="src/components/ContactForm.astro"
+        title="Contact form"
+        code={`<ContactForm email="hello@example.com" />`}
+        description="Form that sends a message with a name, email address and text to the inbox set in <code>.env</code>, and replies go straight to the sender. Use it where visitors should be able to write to the institute, the Contact block already includes it. Set the heading with <code>title</code> and the address offered when a message can’t be sent with <code>email</code>."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <ContactForm email="hello@florens.bio" />
+          </DemoPreview>
+
+          <DemoProps component="contact-form" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="components"
+        id="footer"
+        path="src/components/Footer.astro"
+        title="Footer"
+        code={`export const footer: FooterConfig = {
+  name: 'Florens Institute',
+  locations: ['San Francisco, CA', 'Boston, MA'],
+  navigation: [
+    {
+      label: 'About',
+      href: '/#about'
+    }
+  ],
+  social: [
+    {
+      network: 'linkedin',
+      url: 'https://www.linkedin.com/company/example/'
+    }
+  ],
+  credit: {
+    label: 'Designed by And–Now.',
+    url: ''
+  }
+}`}
+        description="Footer with the logo, navigation, social profiles, name and locations, copyright and design credit. The layout adds it to every page, to leave it out of a page pass <code>footer={false}</code> to <code>&lt;Layout&gt;</code>. Configure it in <code>src/footer.config.ts</code>: set the name and locations, list the navigation links in order, and add the social profile addresses and the design credit. A profile with an empty <code>url</code> is hidden, and a credit without one is plain text."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <Footer />
+          </DemoPreview>
+
+          <DemoCollection collection="footer" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="components"
+        id="header"
+        path="src/components/Header.astro"
+        title="Header"
+        code={`export const header: HeaderConfig = {
+  name: 'Florens Institute',
+  navigation: [
+    {
+      label: 'Home',
+      href: '/',
+      sections: [
+        {
+          label: 'I . About',
+          href: '/#about'
+        }
+      ]
+    }
+  ]
+}`}
+        description="Bar with the logo and main navigation that stays at the top of the page. A link with <code>sections</code> opens a list of them on desktop, on mobile the navigation opens full screen from the menu button. On a page that starts with the Animation block, the header is hidden on the landing screen, appears on scroll and darkens and lightens together with the animation. The layout adds it to every page, to leave it out pass <code>header={false}</code> to <code>&lt;Layout&gt;</code>. Configure it in <code>src/header.config.ts</code>."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <Header />
+          </DemoPreview>
+
+          <DemoCollection collection="header" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="components"
+        id="link"
+        path="src/components/Link.astro"
+        title="Link"
+        description='Link to another page or site that looks like Button. Use it for navigation, and use Button for an action on the current page. Set the text with <code>label</code> and the address with <code>href</code>, <code>target="_blank"</code> opens it in a new tab, and <code>variant</code> and <code>size</code> set the look.'
+      >
+        <div class="block-demo__component">
+          <DemoPreview>
+            <Link label="Contact Us" href="#contact" />
+
+            <Link label="Contact Us" href="#contact" variant="secondary" />
+          </DemoPreview>
+
+          <DemoProps component="link" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="components"
+        id="quote"
+        path="src/components/Quote.astro"
+        title="Quote"
+        description="Quotation with its author and source, with curly quotation marks added automatically. Use it to highlight a quote inside a section. Set the quotation with <code>text</code>, the author and source with <code>cite</code>, and <code>variant</code> to match a light or dark background."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <Quote
+              text="Life can be wonderful as well as terrible, and we shall increasingly have the power to make life good. Since human history may be only just beginning, we can expect that future humans, or supra-humans, may achieve some great goods that we cannot now even imagine. In Nietzsche’s words, there has never been such a new dawn and clear horizon, and such an open sea."
+              cite="Derek Parfit, On What Matters"
+            />
+          </DemoPreview>
+
+          <DemoPreview theme="dark" layout="column">
+            <Quote
+              text="But there is a crucial difference between the human condition and Russian roulette: the probability of winning at Russian roulette is unaffected by anything that the player may think or do. Within its rules, it is a game of pure chance. In contrast, the future of civilization depends entirely on what we think and do. If civilization falls, that will not be something that just happens to us: it will be the outcome of choices that people make. If civilization survives, that will be because people succeed in solving the problems of survival, and that too will not have happened by chance."
+              cite="David Deutsch, The Beginning of Infinity: Explanations That Transform the World"
+              variant="dark"
+            />
+          </DemoPreview>
+
+          <DemoProps component="quote" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="components"
+        id="separator"
+        path="src/components/Separator.astro"
+        title="Separator"
+        description="Heading between two horizontal lines that starts a page section. Use it at the top of a section so the page has a clear outline. Set the text with <code>label</code>, the heading level with <code>level</code>, and <code>variant</code> to match a light or dark background."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <Separator label="Team" level={3} />
+          </DemoPreview>
+
+          <DemoPreview theme="dark" layout="column">
+            <Separator label="Team" level={3} variant="dark" />
+          </DemoPreview>
+
+          <DemoProps component="separator" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="components"
+        id="tag"
+        path="src/components/Tag.astro"
+        title="Tag"
+        description="Short label in a box. Use it to mark a topic, or with <code>icon</code> as a button that shows or hides more content. Set the text with <code>label</code>, add <code>icon</code> for the button version, and set <code>variant</code> to match a light or dark background."
+      >
+        <div class="block-demo__component">
+          <DemoPreview>
+            <Tag label="The world we accept" />
+
+            <Tag label="The world we could build" icon aria-expanded="false" />
+          </DemoPreview>
+
+          <DemoPreview theme="dark">
+            <Tag label="The world we accept" variant="dark" />
+
+            <Tag label="The world we could build" icon aria-expanded="false" variant="dark" />
+          </DemoPreview>
+
+          <DemoProps component="tag" />
+        </div>
+      </DemoSection>
+    </div>
+
+    <div id="blocks" class="block-demo__group">
+      <DemoSection
+        group="blocks"
+        id="blocks-overview"
+        title="Instructions"
+        description="Blocks are elements used to build page content in Markdown (MDX) files. Use them only in page content, together with Markdown text. Blocks don’t need an import. Don’t put a block inside another block, a list or a quote. When a block has more than two props, write each prop on its own line."
+      >
+        <DemoInstructions topic="blocks" />
+      </DemoSection>
+
+      <DemoSection
+        group="blocks"
+        id="about"
+        path="src/blocks/About.astro"
+        title="About"
+        code={`<About
+  heading="About"
+  title="Main statement."
+  description="Text under the statement."
+  steps={[
+    {
+      label: 'First step',
+      note: 'Footnote for the first step.'
+    },
+    {
+      label: 'Second step'
+    },
+    {
+      label: 'Third step',
+      muted: true
+    }
+  ]}
+  summary="Closing line."
+/>`}
+        description="Section that introduces the institute with a heading, an optional large statement and short text, paragraphs written as the block content, a row of numbered boxes that lead from one to the next, and a closing line. Use it to explain what Florens is and how it works. Only <code>heading</code> is required, add <code>title</code>, <code>description</code>, content, <code>steps</code> and <code>summary</code> when needed."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <About
+              heading="About Florens"
+              title="Florens is a new type of institute built to raise humanity’s moral & scientific ambition"
+              description="As new technologies redesign the limits of what humans can become, we must evolve our ethics to actively shape — rather than constrain — the future of human flourishing"
+              steps={[
+                {
+                  label: 'Better Ethics',
+                  note: 'a major and neglected input in the equation of progress'
+                },
+                {
+                  label: 'Better Policy'
+                },
+                {
+                  label: 'Better Science',
+                  muted: true
+                }
+              ]}
+              summary="A frontier ethics lab built to accelerate life-saving science through better philosophy & policy"
+            />
+          </DemoPreview>
+
+          <DemoProps component="about" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="blocks"
+        id="animation"
+        path="src/blocks/Animation.astro"
+        title="Animation"
+        code={`<Animation
+  name="name"
+  tagline="Short line under the name."
+  meaning={{ type: '*adj.* Latin', meaning: 'Meaning of the name.' }}
+  motto="Line shown next to the flower."
+  roots={[
+    { word: 'left·', type: '*verb.* Greek', meaning: 'Meaning.' },
+    { word: '·right', type: '*noun.* Greek', meaning: 'Meaning.' }
+  ]}
+  quotes={[
+    { text: '“First quote.”', cite: 'Author, Book' },
+    { text: '“Second quote.”', cite: 'Author, Book' }
+  ]}
+  hills={[
+    {
+      title: 'Lower hill',
+      ambition: 'Short line.',
+      points: [{ title: 'First sentence.', text: 'Rest of the point.' }],
+      outcome: 'Closing line.',
+      label: 'Label'
+    },
+    {
+      title: 'Higher hill',
+      ambition: 'Short line.',
+      points: [{ title: 'First sentence.', text: 'Rest of the point.' }],
+      outcome: 'Closing line.',
+      label: 'Label'
+    }
+  ]}
+  figures={['First figure', 'Second figure', 'Third figure']}
+  captions={['First line, shown at the bottom.', 'Second line, shown at the top right.']}
+  heading="Heading of the text."
+  deck="Short text under the heading."
+  note="[i] Footnote under the text."
+>
+  Text in Markdown.
+</Animation>`}
+        description="Full-width scroll animation, about twelve screens long, in which a flower grows, a text scrolls over it and two hills show the institute’s ambitions. Visitors can hover the name and the hills to read more, jump between figures with the menu and press Play to run it. Use it once, at the top of the homepage. Set the texts with its props and write the main text as the block content. The first quote, the heading and the main text are optional: with one quote in <code>quotes</code> only the quote on the hills is shown, and without block content the text is left out and the animation runs straight from the flower to the hills. <code>captions</code> are two lines shown after the flower and before the text, the first at the bottom and the second at the top right. Each hill shows up to three points side by side, each with a first sentence and the rest of the point. In text props, words in <code>*stars*</code> are italic and a new line starts a new line on screen."
+      >
+        <Animation {...animation}>
+          <p>
+            For too long, ethics has been regarded as a second-class discipline, with no right or wrong answers. We
+            invented technology thinking we could retreat from the deep, ancient questions of moral philosophy.
+            <a href="#animation-note">[i]</a> But technology is now forcing us to contend with these neglected questions
+            at a rapid pace. Moral relativism had an expiration date, and we’re past it.
+          </p>
+
+          <p>
+            What does it mean to flourish? Why do humans deserve ontological privilege? What defines human nature in the
+            21st century, and what should define us in the 22nd? Should we cure aging, enhance our natural intelligence,
+            grant moral status to digital or newly embodied minds? What role should humans play in political governance
+            after superintelligence?
+          </p>
+
+          <p>These questions will dictate the welfare of our species, and we simply cannot defer them to ASI.</p>
+
+          <p>
+            Florens—Latin for <i>“flourishing,” “blooming,” “prosperous”</i>—will be a new home for philosophers,
+            metascientists, artists, economists, and policy entrepreneurs committed to reviving the original meaning of
+            philanthropy: <i>love for humanity.</i>
+          </p>
+
+          <p>
+            At Florens, we believe human beings are worth protecting, enhancing, and celebrating. We reject the idea
+            that we ought to abandon our biological substrate simply because the ethics and biology of human enhancement
+            are complex.
+          </p>
+
+          <p>
+            We believe that much life-saving science is bottlenecked by today’s slow, outdated, and uninventive ethics —
+            and we intend to change this.
+          </p>
+
+          <p>Florens will cultivate the human agency & talent to ensure the biolosingularity goes well for humans.</p>
+
+          <p>
+            Our programs will link foundational questions about human nature with concrete visions for flourishing
+            biological futures; empirical studies on moral progress; and reforms that accelerate progress in the life
+            sciences.
+          </p>
+
+          <p>
+            We wager that moral progress is a sine qua non for a civilization that chooses to flourish, and believe that
+            for too long, ethics has been neglected as an input in the equation of progress.
+          </p>
+
+          <p>Put simply, Florens is an attempt to raise our moral and scientific ambition as an evolving species.</p>
+        </Animation>
+
+        <DemoProps component="animation" />
+      </DemoSection>
+
+      <DemoSection
+        group="blocks"
+        id="contact"
+        path="src/blocks/Contact.astro"
+        title="Contact"
+        code={`<Contact
+  heading="Contact"
+  text="Short text under the heading."
+  email="hello@example.com"
+/>`}
+        description="Section with a heading, a short text, an email address and a button that opens the contact form. The flower above the button slowly fills with colour when it reaches the middle of the screen. Use it at the end of a page to invite visitors to get in touch. Set <code>heading</code> and <code>email</code>, and optionally <code>text</code>, <code>note</code>, <code>label</code> and <code>button</code>."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <Contact
+              heading="Contact"
+              text="Florens will cultivate the human agency and talent to ensure the biosingularity goes well for humans"
+              note={{
+                word: 'humans',
+                text: 'Yes, we care about non-human conscious beings, too.'
+              }}
+              email="hello@florens.bio"
+            />
+          </DemoPreview>
+
+          <DemoProps component="contact" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="blocks"
+        id="library"
+        path="src/blocks/Library.astro"
+        title="Library"
+        code={`<Library
+  heading="Artifacts"
+  quotes={[
+    {
+      text: 'Text of the quote.',
+      author: 'Author',
+      work: '*Title of the Work*',
+      year: '2026'
+    }
+  ]}
+/>`}
+        description="Section with a heading and a carousel of quotes, in the same style as the Questions block: one quote at a time between two lines, with arrows and dots above it to step through them or pick one. It advances on its own, staying longer on longer quotes, and pauses on hover, on focus and with the pause button. Use it for a page of collected passages, such as Artifacts. Set <code>heading</code> and <code>quotes</code>, and optionally <code>description</code>. Write every source the same way: author first, then the work and the year."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <Library
+              heading="Artifacts"
+              quotes={[
+                {
+                  text: 'Text of the first quote.',
+                  author: 'Author',
+                  work: '*Title of the Work*',
+                  year: '2026'
+                },
+                {
+                  text: 'Text of the second quote.\n\nA second paragraph of the same quote.',
+                  author: 'Author',
+                  work: '“Title of the Essay”',
+                  year: '2025'
+                }
+              ]}
+            />
+          </DemoPreview>
+
+          <DemoProps component="library" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="blocks"
+        id="questions-block"
+        path="src/blocks/Questions.astro"
+        title="Questions"
+        code={`<Questions heading="Questions" questions={['first-question', 'second-question']} />`}
+        description="Section with a carousel of research questions that shows one question at a time and moves on every few seconds. Visitors can stop it with the button next to the dots, and it stays still for visitors who prefer reduced motion. Use it to show the questions the institute works on. Set <code>heading</code>, list questions by ID, the name of their folder in <code>src/content/questions</code>, in the order they should appear, and set the seconds between questions with <code>interval</code>."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <Questions
+              heading="Questions"
+              questions={[
+                'ontological-privilege',
+                'fda-lives-saved',
+                'why-human-life',
+                'moral-obligation-to-build',
+                'ethics-and-aesthetics',
+                'human-nature-in-asi',
+                'biology-for-silicon',
+                'substrate-agnostic-humanists'
+              ]}
+            />
+          </DemoPreview>
+
+          <DemoProps component="questions" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="blocks"
+        id="side-navigation"
+        path="src/blocks/SideNavigation.astro"
+        title="Side navigation"
+        code={`<SideNavigation
+  home={{ label: 'Home', href: '#intro' }}
+  sections={[
+    { label: 'I / About', href: '#about' },
+    { label: 'II / Work', href: '#work' }
+  ]}
+/>`}
+        description="Bars on the sides of the screen that show where the visitor is on a long page and link to its sections. On desktop the left bars link home and to the current section and the right bar to the next one, on mobile a strip under the header shows home and the current section. They slide in when the first listed section reaches the screen, change as the visitor scrolls and stop at the footer. Use it once per page, after the block the bars should appear after, and give every listed section an <code>id</code>. To remove the bars, delete the block, nothing else depends on it."
+      >
+        <DemoProps component="side-navigation" />
+      </DemoSection>
+
+      <DemoSection
+        group="blocks"
+        id="team"
+        path="src/blocks/Team.astro"
+        title="Team"
+        code={`<Team
+  heading="Advisors"
+  description="Short text under the heading."
+  relation="advisor"
+  people={['first-person', 'second-person']}
+/>`}
+        description="Section with a grid of people cards that open on hover or tap to show a photo, bio and website. Use it for the team or the advisors. Set <code>heading</code>, list people by ID, the name of their folder in <code>src/content/people</code>, in the order they should appear, and set <code>relation</code> to tell search engines how they are linked to the institute."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <Team
+              heading="Team"
+              description="We’re building a cross-disciplinary team to advance the frontiers of ethics and biology. And we’re hiring."
+              people={[
+                'raiany-romanni-klein',
+                'max-kanwal',
+                'sierra-lore',
+                'avery-mizrahi',
+                'ruxandra-teslo',
+                'sho-ozaki-tan'
+              ]}
+            />
+          </DemoPreview>
+
+          <DemoPreview layout="column">
+            <Team
+              heading="Advisors"
+              relation="advisor"
+              people={[
+                'patrick-collison',
+                'rebecca-newberger-goldstein',
+                'steven-pinker',
+                'sumner-norman',
+                'insoo-hyun',
+                'tyler-cowen',
+                'joe-betts-lacroix',
+                'brian-earp',
+                'glenn-cohen',
+                'george-church'
+              ]}
+            />
+          </DemoPreview>
+
+          <DemoProps component="team" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="blocks"
+        id="work-block"
+        path="src/blocks/Work.astro"
+        title="Work"
+        code={`<Work heading="Work" work={['first-item', 'second-item']} />`}
+        description="Section with cards for projects and publications, each with an illustration, title, summary and link. Use it to show the institute’s work. Set <code>heading</code> and list items by ID, the name of their folder in <code>src/content/work</code>, in the order they should appear."
+      >
+        <div class="block-demo__component">
+          <DemoPreview layout="column">
+            <Work heading="Work" work={['new-humanists', 'silverlinings']} />
+          </DemoPreview>
+
+          <DemoProps component="work" />
+        </div>
+      </DemoSection>
+    </div>
+
+    <div id="collections" class="block-demo__group">
+      <DemoSection
+        group="collections"
+        id="collections-overview"
+        title="Instructions"
+        description="Collections hold the website content, stored as Markdown files in <code>src/content</code>. Each collection has a <code>_base</code> template and a list of fields. This section explains how to add and manage entries, the rules for collections and how to add a new one."
+      >
+        <DemoInstructions topic="collections" />
+      </DemoSection>
+
+      <DemoSection
+        group="collections"
+        id="people"
+        title="People"
+        description="Collection of people. Each person has a name, a role, a sketch portrait, a photo, a short bio and a website. Blocks choose which people to show and in what order."
+      >
+        <DemoCollection collection="people" />
+      </DemoSection>
+
+      <DemoSection
+        group="collections"
+        id="work"
+        title="Work"
+        description="Collection of projects and publications. Each item has an illustration, a title, a short summary and a link. Blocks choose which items to show and in what order."
+      >
+        <DemoCollection collection="work" />
+      </DemoSection>
+
+      <DemoSection
+        group="collections"
+        id="pages"
+        title="Pages"
+        description="Collection of website pages. Each page has a title, search settings and content written in Markdown with blocks. The folder name is the page URL, and <code>home</code> is the homepage. Plain Markdown text between blocks, like headings and paragraphs on a policy page, is shown as a centered column of readable text with normal paragraph spacing, while blocks keep the large gap between sections. Until launch, visitors on www.florens.bio only see the dark coming-soon page at <code>/soon/</code>, from <code>src/pages/soon.astro</code>: the server sends every other page there. Previews and local copies show the full site. To launch, delete <code>splash.mjs</code> and the two lines that load and use it in <code>server.mjs</code>."
+      >
+        <DemoCollection collection="pages" />
+      </DemoSection>
+
+      <DemoSection
+        group="collections"
+        id="questions"
+        title="Questions"
+        description="Collection of research questions. Each question is one short line of text. Blocks choose which questions to show and in what order."
+      >
+        <DemoCollection collection="questions" />
+      </DemoSection>
+    </div>
+
+    <div id="modules" class="block-demo__group">
+      <DemoSection
+        group="modules"
+        id="seo"
+        title="SEO"
+        code={`---
+title: About
+date:
+  updated: 2026-11-27
+seo:
+  title: About Florens | A frontier ethics lab
+  description: Who we are, what we work on and why Florens exists: a frontier ethics lab built to raise humanity’s moral and scientific ambition.
+  canonical: https://example.com/original-article/
+  image:
+    src: ./images/preview.png
+    alt: Florens logo on a dark background
+  noindex: false
+  nofollow: false
+---`}
+        description="Every page renders its meta tags from its SEO settings. Content pages set them in the <code>seo</code> group of their front matter, other pages pass the same values to <code>&lt;Layout&gt;</code>. Site-wide values, like the address and whether the site can be indexed, live in <code>.env</code>. On every build the site also creates <code>sitemap.xml</code> and <code>robots.txt</code>, listing only pages that can be indexed, and all page addresses end with a slash. The site also prepares every indexable page for AI agents, as explained in the AI Agents section. Every page also describes the site, the institute and itself to search engines as structured data, filled in automatically from the SEO settings, the header and footer settings and the people in the Team blocks, so there is nothing to set by hand. Social profiles in <code>src/footer.config.ts</code> are included once they point to a real profile, not just the network’s homepage."
+      >
+        <div class="block-demo__component block-demo__component--spaced">
+          <DemoProps component="seo" />
+
+          <DemoInstructions topic="seo" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        group="modules"
+        id="analytics"
+        title="Analytics"
+        path="src/components/meta/Analytics.astro"
+        code={`GA_ID=G-XXXXXXXXXX`}
+        description="Counts visits with Google Analytics. It is off until <code>GA_ID</code> is set to a Measurement ID starting with <code>G-</code>."
+      >
+        <div class="block-demo__component block-demo__component--spaced">
+          <DemoInstructions topic="analytics" />
+        </div>
+      </DemoSection>
+    </div>
+
+    <div id="releases" class="block-demo__group">
+      <DemoSection
+        group="releases"
+        id="changes"
+        title="Changes"
+        description="Changes to the site are made by asking Claude in a cloud session. Claude shows you screenshots first and then a preview site. Nothing goes live until you check the preview and confirm it."
+      >
+        <DemoInstructions topic="changes" />
+      </DemoSection>
+
+      <DemoSection
+        group="releases"
+        id="code-checks"
+        title="Code Checks"
+        description="Every change is checked automatically before it can go live. Code can only be merged into main when every code check passes. If one check fails, the change can’t be merged, so it can’t be deployed. This section explains what is checked, when it happens and what to do when a check fails."
+      >
+        <DemoCodeChecks />
+      </DemoSection>
+
+      <DemoSection
+        group="releases"
+        id="validation"
+        title="Validation"
+        description="Besides the automatic checks on every change, the site was tested on 30 November 2026 with independent tools for speed, accessibility, search engines and AI agents. Every test came back without errors. Select a screenshot to see the full report."
+      >
+        <DemoValidation />
+      </DemoSection>
+
+      <DemoSection
+        group="releases"
+        id="ai-agents"
+        title="AI Agents"
+        description="AI agents, like assistants that search, answer questions or browse for people, read the site differently from visitors. The site gives them clear rules on how its text may be used, a short index and a clean Markdown version of every page. Everything here only works when the site can be indexed, so it switches on together with search engines."
+      >
+        <DemoAgents />
+      </DemoSection>
+    </div>
+  </main>
+</Layout>
+
+<style lang="scss">
+  .block-demo {
+    padding: 6rem 0 10rem;
+
+    &__intro {
+      display: flex;
+      flex-direction: column;
+      gap: 2.4rem;
+      margin-bottom: 4rem;
+    }
+
+    &__title {
+      @extend %text-h1;
+
+      margin: 0;
+    }
+
+    &__lead {
+      @extend %text-lg;
+
+      max-width: 80rem;
+      margin: 0;
+      text-wrap: balance;
+
+      @include down(md) {
+        text-wrap: pretty;
+      }
+    }
+
+    &__index {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.4rem;
+
+      @include up(md) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      @include up(lg) {
+        grid-template-columns: repeat(6, 1fr);
+      }
+
+      ul {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        margin: 0.8rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        @extend %text-lg;
+
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.4rem;
+        color: inherit;
+      }
+
+      p {
+        @extend %text-md;
+
+        margin: 0.8rem 0 0;
+        font-style: italic;
+        opacity: 0.75;
+      }
+    }
+
+    &__index-title {
+      @extend %text-label;
+
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.4rem;
+      text-decoration: none;
+    }
+
+    &__group {
+      scroll-margin-top: 4rem;
+    }
+
+    &__component {
+      display: flex;
+      flex-direction: column;
+      gap: 2.4rem;
+
+      &--spaced {
+        gap: 4.8rem;
+      }
+    }
+  }
+</style>

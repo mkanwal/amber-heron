@@ -1,0 +1,270 @@
+---
+const fonts = [
+  {
+    name: 'CM Graded',
+    style: 'Regular',
+    token: '--font-primary',
+    css: 'font-family: var(--font-primary)'
+  },
+  {
+    name: 'CM Graded',
+    style: 'Italic',
+    token: '--font-primary',
+    css: 'font-family: var(--font-primary); font-style: italic'
+  },
+  {
+    name: 'CM Graded',
+    style: 'Slanted',
+    token: '--font-primary',
+    css: 'font-family: var(--font-primary); font-style: oblique'
+  },
+  {
+    name: 'CM Graded Text',
+    style: 'Regular',
+    token: '--font-text',
+    css: 'font-family: var(--font-text)'
+  },
+  {
+    name: 'CM Graded Text',
+    style: 'Italic',
+    token: '--font-text',
+    css: 'font-family: var(--font-text); font-style: italic'
+  },
+  {
+    name: 'CM Graded Text',
+    style: 'Slanted',
+    token: '--font-text',
+    css: 'font-family: var(--font-text); font-style: oblique'
+  },
+  {
+    name: 'CM Graded Light',
+    style: 'Regular',
+    token: '--font-light',
+    css: 'font-family: var(--font-light)'
+  },
+  {
+    name: 'CM Graded SC',
+    style: 'Small Caps',
+    token: '--font-secondary',
+    css: 'font-family: var(--font-secondary)'
+  }
+]
+
+const scale = [
+  {
+    name: 'h1',
+    size: 36,
+    lineHeight: '1.2'
+  },
+  {
+    name: 'h2',
+    size: 32,
+    lineHeight: '1.2'
+  },
+  {
+    name: 'h3',
+    size: 24,
+    lineHeight: '1.4',
+    tracking: '-0.01em'
+  },
+  {
+    name: 'h4',
+    size: 20,
+    lineHeight: '1.4'
+  },
+  {
+    name: 'h5',
+    size: 18,
+    lineHeight: '1.4'
+  },
+  {
+    name: 'h6',
+    size: 16,
+    lineHeight: '1.4'
+  },
+  {
+    name: 'xl',
+    size: 24,
+    lineHeight: '1.4',
+    tracking: '-0.01em'
+  },
+  {
+    name: 'lg',
+    size: 20,
+    lineHeight: '1.45',
+    tracking: '-0.01em'
+  },
+  {
+    name: 'md',
+    size: 16,
+    lineHeight: '1.4',
+    tracking: '-0.01em'
+  },
+  {
+    name: 'sm',
+    size: 15,
+    lineHeight: '1.4'
+  },
+  {
+    name: 'xs',
+    size: 11,
+    lineHeight: '1.2'
+  },
+  {
+    name: 'label',
+    size: 18,
+    lineHeight: '1.2',
+    tracking: '0.2em'
+  },
+  {
+    name: 'caption',
+    size: 11,
+    lineHeight: '1.2',
+    tracking: '0.1em'
+  }
+]
+---
+
+<div class="component-demo-typography">
+  <div class="component-demo-typography__fonts">
+    {fonts.map((font) => (
+      <article class="component-demo-typography__font" style={font.css}>
+        <p class="component-demo-typography__glyphs">Aa</p>
+
+        <p class="component-demo-typography__alphabet">
+          ABCDEFGHIJKLMNOPQRSTUVWXYZ
+          <br />
+          abcdefghijklmnopqrstuvwxyz
+          <br />
+          1234567890
+        </p>
+
+        <dl class="component-demo-typography__meta">
+          <dt>Family</dt>
+
+          <dd>{font.name}</dd>
+
+          <dt>Style</dt>
+
+          <dd>{font.style}</dd>
+
+          <dt>Token</dt>
+
+          <dd>
+            <code>var({font.token})</code>
+          </dd>
+        </dl>
+      </article>
+    ))}
+  </div>
+
+  <ul class="component-demo-typography__scale">
+    {scale.map((step) => (
+      <li class="component-demo-typography__step">
+        <p class={`component-demo-typography__sample -text-${step.name}`}>Florens Institute</p>
+
+        <dl class="component-demo-typography__meta">
+          <dt>Class</dt>
+
+          <dd>
+            <code>.-text-{step.name}</code> / <code>%text-{step.name}</code>
+          </dd>
+
+          <dt>Size</dt>
+
+          <dd>
+            {step.size}px / {step.lineHeight}
+            {step.tracking && ` / ${step.tracking}`}
+          </dd>
+        </dl>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style lang="scss">
+  .component-demo-typography {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+
+    &__fonts {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr));
+      gap: 2rem;
+    }
+
+    &__font {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+      padding: 2.4rem;
+      border: 0.1rem solid var(--color-pink-light);
+    }
+
+    &__glyphs {
+      margin: 0;
+      font-size: 8rem;
+      line-height: 1;
+      color: var(--color-pink-dark);
+    }
+
+    &__alphabet {
+      @extend %text-md;
+
+      margin: 0;
+      word-break: break-all;
+    }
+
+    &__meta {
+      @extend %text-md;
+
+      display: grid;
+      grid-template-columns: 8rem 1fr;
+      gap: 0.4rem 1.6rem;
+      margin: 0;
+      font-family: var(--font-primary);
+      font-style: normal;
+
+      dt {
+        @extend %text-caption;
+
+        padding-top: 0.2rem;
+        font-size: 1.4rem;
+        opacity: 0.75;
+      }
+
+      dd {
+        margin: 0;
+      }
+
+      code {
+        font-size: 1.5rem;
+      }
+    }
+
+    &__scale {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    &__step {
+      display: grid;
+      gap: 1.6rem;
+      align-items: center;
+      padding: 2rem 0;
+      border-bottom: 0.1rem solid var(--color-pink-light);
+
+      @include up(md) {
+        grid-template-columns: 1fr 44rem;
+      }
+    }
+
+    &__sample {
+      margin: 0;
+    }
+  }
+</style>

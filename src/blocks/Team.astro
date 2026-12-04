@@ -1,0 +1,534 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { getEntry, render } from 'astro:content'
+import { Image, getImage } from 'astro:assets'
+import Separator from '../components/Separator.astro'
+
+interface Props extends HTMLAttributes<'section'> {
+  heading: string
+  description?: string
+  people: string[]
+  relation?: 'employee' | 'advisor'
+}
+
+const { heading, description, people, relation = 'employee', class: className, ...attributes } = Astro.props
+
+const site = Astro.site ?? Astro.url
+const organization = new URL('/#organization', site).href
+
+const entries = await Promise.all(
+  people.map(async (id) => {
+    const entry = await getEntry('people', id)
+
+    if (!entry) {
+      throw new Error(`Team: no person with the ID "${id}" in src/content/people`)
+    }
+
+    const { Content } = await render(entry)
+
+    const photo = await getImage({
+      src: entry.data.photo,
+      format: 'jpg'
+    })
+
+    return {
+      id: entry.id,
+      fullName: entry.data.name,
+      credentials: entry.data.credentials,
+      name: [entry.data.name, entry.data.credentials].filter(Boolean).join(', '),
+      role: entry.data.role,
+      portrait: entry.data.portrait,
+      photo: entry.data.photo,
+      website: entry.data.website,
+      bio: (entry.body ?? '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[_*]/g, '')
+        .trim(),
+      image: new URL(photo.src, site).href,
+      Content
+    }
+  })
+)
+
+const sizes = '(min-width: 544px) 27rem, 21.4rem'
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': entries.map((person) => ({
+    '@type': 'Person',
+    '@id': new URL(`/#person-${person.id}`, site).href,
+    name: person.fullName,
+    honorificSuffix: person.credentials || undefined,
+    jobTitle: person.role,
+    description: person.bio || undefined,
+    image: person.image,
+    url: person.website || undefined,
+    [relation === 'advisor' ? 'memberOf' : 'worksFor']: {
+      '@id': organization
+    }
+  }))
+}
+
+const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c')
+---
+
+<script is:inline type="application/ld+json" set:html={jsonLd} />
+<section class:list={['block-team', className]} {...attributes}>
+  <header class="block-team__header">
+    <Separator label={heading} />
+
+    {description && <p class="block-team__description">{description}</p>}
+  </header>
+
+  <ul class="block-team__list">
+    {entries.map((person) => (
+      <li class="block-team__card" data-team-card>
+        <div class="block-team__summary" data-markdown="hidden">
+          <div class="block-team__frame">
+            <Image
+              class="block-team__portrait"
+              src={person.portrait}
+              alt={`Sketch portrait of ${person.fullName}`}
+              widths={[428, 540, 856]}
+              sizes={sizes}
+            />
+          </div>
+
+          <p class="block-team__name">{person.name}</p>
+
+          <p class="block-team__role">{person.role}</p>
+        </div>
+
+        <button
+          class="block-team__toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls={`team-${person.id}`}
+          aria-label={`About ${person.name}`}
+          data-team-toggle
+        />
+
+        <div class="block-team__details" id={`team-${person.id}`}>
+          <Image
+            class="block-team__photo"
+            src={person.photo}
+            alt={`Photo of ${person.fullName}`}
+            widths={[428, 540, 856]}
+            sizes={sizes}
+          />
+
+          <div class="block-team__body">
+            <p class="block-team__name">{person.name}</p>
+
+            <p class="block-team__role">{person.role}</p>
+
+            <div class="block-team__bio">
+              <person.Content />
+            </div>
+
+            {person.website && (
+              <a class="block-team__website" href={person.website} target="_blank" rel="noopener noreferrer">
+                {person.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+              </a>
+            )}
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-team-card]')]
+
+  const setOpen = (card: HTMLElement, open: boolean) => {
+    card.querySelector('[data-team-toggle]')?.setAttribute('aria-expanded', String(open))
+  }
+
+  const isOpen = (card: HTMLElement) =>
+    card.querySelector('[data-team-toggle]')?.getAttribute('aria-expanded') === 'true'
+
+  const desktop = window.matchMedia('(hover: hover) and (min-width: 544px)')
+
+  const open = (card: HTMLElement) => {
+    cards.forEach((other) => setOpen(other, other === card))
+  }
+
+  cards.forEach((card) => {
+    card.querySelector('[data-team-toggle]')?.addEventListener('click', () => {
+      if (desktop.matches) {
+        open(card)
+
+        return
+      }
+
+      if (isOpen(card)) {
+        setOpen(card, false)
+      } else {
+        open(card)
+      }
+    })
+
+    card.addEventListener('focusin', (event) => {
+      if (
+        desktop.matches &&
+        !card.classList.contains('is-dismissed') &&
+        event.target instanceof HTMLElement &&
+        event.target.matches(':focus-visible')
+      ) {
+        open(card)
+      }
+    })
+
+    card.addEventListener('mouseleave', () => {
+      card.classList.remove('is-dismissed')
+    })
+
+    card.addEventListener('focusout', (event) => {
+      if (desktop.matches && !(event.relatedTarget instanceof Node && card.contains(event.relatedTarget))) {
+        setOpen(card, false)
+      }
+    })
+  })
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || event.target.closest('[data-team-card]')) {
+      return
+    }
+
+    cards.forEach((card) => setOpen(card, false))
+  })
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') {
+      return
+    }
+
+    const hovered = cards.find((card) => card.matches(':hover'))
+
+    if (hovered && desktop.matches) {
+      hovered.classList.add('is-dismissed')
+    }
+
+    const card = cards.find(isOpen)
+
+    if (card) {
+      setOpen(card, false)
+      card.querySelector<HTMLElement>('[data-team-toggle]')?.focus()
+    }
+  })
+</script>
+
+<style lang="scss">
+  .block-team {
+    display: flex;
+    flex-direction: column;
+    gap: 10.7rem;
+    width: 100%;
+    max-width: 116.1rem;
+    margin: 0 auto;
+
+    &:has(.block-team__description) {
+      gap: 11rem;
+
+      @include down(sm) {
+        gap: 6rem;
+      }
+    }
+
+    @include down(sm) {
+      gap: 6rem;
+    }
+
+    & ~ & {
+      @include down(sm) {
+        margin-top: -2rem;
+      }
+    }
+
+    &__header {
+      display: flex;
+      flex-direction: column;
+      gap: 5.5rem;
+      align-items: center;
+
+      @include down(sm) {
+        gap: 2rem;
+      }
+    }
+
+    &__description {
+      max-width: 52rem;
+      margin: 0;
+      color: var(--color-charcoal);
+      font-size: 2.2rem;
+      line-height: 1.45;
+      letter-spacing: -0.02em;
+      text-align: center;
+
+      @include down(sm) {
+        max-width: 29.3rem;
+        font-size: 1.6rem;
+      }
+    }
+
+    &__list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3rem 3.1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @include down(lg) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      @include down(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      @include down(sm) {
+        grid-template-columns: 21.4rem;
+        gap: 4rem;
+        justify-content: center;
+      }
+    }
+
+    &__card {
+      position: relative;
+    }
+
+    &__summary {
+      display: flex;
+      flex-direction: column;
+      min-height: 30.2rem;
+      padding: 2rem;
+
+      @include down(sm) {
+        min-height: 0;
+        padding: 0 0 1.6rem;
+        overflow: hidden;
+        background-color: var(--color-cosmic-latte);
+        border-radius: 0.4rem;
+      }
+    }
+
+    &__frame {
+      height: 18.9rem;
+      margin-bottom: 2rem;
+      overflow: hidden;
+
+      @include down(sm) {
+        height: 18.5rem;
+      }
+    }
+
+    &__portrait {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: darken;
+    }
+
+    &__summary &__name,
+    &__summary &__role {
+      @include down(sm) {
+        padding: 0 1.6rem;
+      }
+    }
+
+    &__summary &__name {
+      @include up(sm) {
+        white-space: nowrap;
+      }
+    }
+
+    &__name {
+      @extend %font-text;
+
+      margin: 0;
+      color: var(--color-black);
+      font-size: 1.6rem;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+
+      @include down(sm) {
+        font-size: 2.2rem;
+        line-height: 1.3;
+      }
+    }
+
+    &__role {
+      @extend %text-caption;
+
+      margin: 0.5rem 0 0;
+      color: var(--color-green-dark);
+
+      @include down(sm) {
+        margin-top: 1rem;
+        font-size: 1.4rem;
+      }
+    }
+
+    &__details {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 4;
+      overflow: hidden;
+      visibility: hidden;
+      background-color: var(--color-white);
+      border-radius: 0.5rem;
+      opacity: 0;
+      transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+
+      @include down(sm) {
+        position: static;
+        display: none;
+        border-radius: 0.4rem;
+      }
+    }
+
+    &__photo {
+      display: block;
+      width: 100%;
+      height: 23.1rem;
+      object-fit: cover;
+      object-position: center top;
+      filter: grayscale(1);
+
+      @include down(sm) {
+        height: 18.5rem;
+      }
+    }
+
+    &__body {
+      display: flex;
+      flex-direction: column;
+      padding: 2rem;
+
+      @include down(sm) {
+        padding: 2rem 1.6rem 1.6rem;
+      }
+    }
+
+    &__bio {
+      @extend %font-text;
+
+      margin-top: 1rem;
+      color: var(--color-charcoal);
+      font-size: 1.4rem;
+      line-height: 1.45;
+      letter-spacing: -0.005em;
+
+      :global(p) {
+        margin: 0;
+      }
+
+      :global(a) {
+        color: inherit;
+        text-decoration: none;
+        text-decoration-thickness: 0.05em;
+        text-underline-offset: 0.2em;
+      }
+
+      :global(a:hover),
+      :global(a:focus-visible) {
+        color: var(--color-pink-dark);
+        text-decoration: underline;
+      }
+    }
+
+    &__website {
+      @extend %outline;
+
+      position: relative;
+      z-index: 4;
+      align-self: flex-start;
+      margin-top: 1rem;
+      color: var(--color-pink-dark);
+      font-size: 1.3rem;
+      font-style: italic;
+      line-height: 1.45;
+      letter-spacing: -0.005em;
+      text-decoration: none;
+      text-underline-offset: 0.2em;
+      overflow-wrap: anywhere;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+      }
+
+      @include down(sm) {
+        font-size: 1.2rem;
+      }
+    }
+
+    &__toggle {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      border-radius: 0.5rem;
+
+      &:focus-visible {
+        outline: 0.1rem dashed var(--outline-color, var(--color-charcoal));
+        outline-offset: 0.25rem;
+      }
+
+      @media (hover: hover) and (width >= 544px) {
+        &[aria-expanded='true']:focus-visible {
+          outline: none;
+        }
+      }
+    }
+
+    @media (hover: hover) and (width >= 544px) {
+      &__card:has(&__toggle[aria-expanded='true']:focus-visible) &__details {
+        outline: 0.1rem dashed var(--outline-color, var(--color-charcoal));
+        outline-offset: 0.25rem;
+      }
+    }
+
+    &__card:has([aria-expanded='true']) &__details {
+      visibility: visible;
+      opacity: 1;
+
+      @include down(sm) {
+        display: block;
+      }
+    }
+
+    &__card:has([aria-expanded='true']) &__summary {
+      @include down(sm) {
+        display: none;
+      }
+    }
+
+    @media (hover: hover) and (width >= 544px) {
+      &__card:hover:not(.is-dismissed) &__details {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      &__card:hover {
+        z-index: 2;
+      }
+    }
+
+    &__card:has([aria-expanded='true']) {
+      z-index: 2;
+    }
+  }
+</style>

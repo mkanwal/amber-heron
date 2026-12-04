@@ -1,0 +1,62 @@
+{
+  "name": "florens.bio",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node server.mjs",
+    "start:compressed": "node server.mjs --compress",
+    "astro": "astro",
+    "cli": "node cli/index.js",
+    "lint": "eslint . && stylelint \"src/**/*.{scss,astro}\" && prettier --check . && astro check && node cli/index.js a11y check",
+    "lint:js": "eslint .",
+    "lint:css": "stylelint \"src/**/*.{scss,astro}\"",
+    "lint:prettier": "prettier --check .",
+    "lint:types": "astro check",
+    "lint:a11y": "node cli/index.js a11y check",
+    "format": "eslint --fix . && stylelint --fix \"src/**/*.{scss,astro}\" && prettier --write .",
+    "format:js": "eslint --fix .",
+    "format:css": "stylelint --fix \"src/**/*.{scss,astro}\"",
+    "format:prettier": "prettier --write .",
+    "postinstall": "npm install --prefix cli",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/node": "^11.1.14",
+    "astro": "^7.4.13",
+    "compression": "^1.8.2",
+    "node-html-markdown": "^2.0.0",
+    "node-html-parser": "^7.1.0",
+    "resend": "^6.39.0",
+    "three": "0.160.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.2",
+    "@types/three": "0.160.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-astro": "^3.2.1",
+    "eslint-plugin-jsx-a11y-x": "^0.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.2",
+    "neostandard": "^0.14.1",
+    "postcss": "^8.5.33",
+    "postcss-html": "^2.0.1",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "sass": "^1.108.2",
+    "stylelint": "^18.1.0",
+    "stylelint-config-html": "^2.0.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0"
+  }
+}

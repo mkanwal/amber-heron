@@ -1,0 +1,225 @@
+---
+interface Props {
+  topic: 'blocks' | 'collections' | 'seo' | 'analytics' | 'changes'
+}
+
+const keepLastWordsTogether = (text: string) => text.replace(/ (\S+)$/, ' $1')
+
+const topics = {
+  blocks: [
+    {
+      id: 'blocks-use',
+      title: 'How to use a block',
+      ordered: true,
+      items: [
+        'Open the page file: <code>src/content/pages/&lt;page&gt;/index.mdx</code>.',
+        'Add the block where it should appear: <code>&lt;BlockName prop="value" /&gt;</code>. The block name is the title of its section on this page.',
+        'Set its props. Each block section lists its props.'
+      ]
+    },
+    {
+      id: 'blocks-new',
+      title: 'How to create a block',
+      ordered: true,
+      items: [
+        'Create the block in <code>src/blocks/&lt;BlockName&gt;.astro</code>, using components from this page.',
+        'Add it to <code>src/blocks/index.ts</code>.',
+        'Add a section for it on this page, with a preview and props.'
+      ]
+    }
+  ],
+  collections: [
+    {
+      id: 'collections-add-entry',
+      title: 'How to add an entry',
+      ordered: true,
+      items: [
+        'Copy the <code>_base</code> folder of the collection. Name the copy in lowercase words joined by hyphens: <code>src/content/&lt;collection&gt;/&lt;name&gt;</code>. The folder name becomes the ID of the entry and its URL.',
+        'If the collection has an <code>order</code> field, set it to the next free number.',
+        'Replace every example value with real content. Keep all fields from the template, only fields marked optional can be left out.'
+      ]
+    },
+    {
+      id: 'collections-manage-entries',
+      title: 'How to manage entries',
+      ordered: false,
+      items: [
+        'To edit an entry, change its <code>index.md</code>. To replace an image, keep the same file name.',
+        'To move an entry, change its <code>order</code>. In collections without <code>order</code>, the block that shows the entries sets their order.',
+        'To remove an entry, delete its whole folder, including the images inside it.',
+        'To rename an entry, rename its folder.'
+      ]
+    },
+    {
+      id: 'collections-rules',
+      title: 'Rules for every collection',
+      ordered: false,
+      items: [
+        'Every entry has its own folder, <code>src/content/&lt;collection&gt;/&lt;name&gt;/</code>, with an <code>index.md</code> file inside, or <code>index.mdx</code> for pages.',
+        'Every field from the template is required, unless it is marked optional. Use <code>&#39;&#39;</code> for text or links that have no value yet.',
+        'Fields keep the template order: content, images, links, order and then the search settings.',
+        'Use PNG, JPG or WebP images. About 2000 px on the longest side is enough, the site makes smaller copies.'
+      ]
+    },
+    {
+      id: 'collections-new',
+      title: 'How to add a new collection',
+      ordered: true,
+      items: [
+        'Add a schema for the collection in <code>src/content.config.ts</code>. Use the same loader as the other collections, so it skips <code>_base</code>.',
+        'Create <code>src/content/&lt;collection&gt;/_base/index.md</code> with every field in the right order and an example value for each one.',
+        'If entries have images, add an <code>images</code> folder with an empty <code>.gitkeep</code> file to the template.',
+        'Add a section for the collection on this page and list its fields in <code>src/components/demo/DemoCollection.astro</code>.'
+      ]
+    }
+  ],
+  seo: [
+    {
+      id: 'seo-setup',
+      title: 'How to manage SEO',
+      ordered: true,
+      items: [
+        'Fill <code>seo.title</code> and <code>seo.description</code> in the page front matter. The build fails when they are too short or too long.',
+        'Optional: add <code>seo.image</code> for link previews, a 1200 × 630 px JPG or PNG next to the page, with <code>src</code> and <code>alt</code>.',
+        'Change <code>date.updated</code> whenever the content changes.',
+        'Set <code>seo.noindex</code> to <code>true</code> for pages that should not be found. Use <code>seo.canonical</code> only for duplicated content.'
+      ]
+    },
+    {
+      id: 'seo-recommendations',
+      title: 'SEO recommendations',
+      ordered: false,
+      items: [
+        'Title: 30 to 60 characters, most important words first and the site name at the end.',
+        'Description: 120 to 160 characters, one or two sentences about what the page offers.',
+        'One <code>&lt;h1&gt;</code> per page. On the homepage it is the main statement in the Animation block.',
+        'Alt text on every meaningful image, an empty <code>alt</code> on decorative ones.'
+      ]
+    }
+  ],
+  analytics: [
+    {
+      id: 'analytics-setup',
+      title: 'How to switch it on',
+      ordered: true,
+      items: [
+        'Copy the Measurement ID from Admin, then Data streams, in Google Analytics.',
+        'Set it as <code>GA_ID</code> in the live site’s hosting settings and deploy.'
+      ]
+    },
+    {
+      id: 'analytics-rules',
+      title: 'Rules',
+      ordered: false,
+      items: ['Set it only on the live site, so previews aren’t counted.', 'Don’t add the Google tag anywhere else.']
+    }
+  ],
+  changes: [
+    {
+      id: 'changes-prepare',
+      title: 'How to prepare',
+      ordered: true,
+      items: [
+        'Ask to be added to the <a href="https://github.com/Florens-Institute/Florens_Institute" target="_blank" rel="noopener">site repository</a>.',
+        'Open <a href="https://claude.ai/code" target="_blank" rel="noopener">Claude Code</a> and <a href="https://code.claude.com/docs/en/claude-code-on-the-web#github-authentication-options" target="_blank" rel="noopener">connect your GitHub account</a>.',
+        'Install the <a href="https://github.com/apps/claude" target="_blank" rel="noopener">Claude GitHub app</a> on the repository.',
+        '<a href="https://code.claude.com/docs/en/claude-code-on-the-web#cloud-environments" target="_blank" rel="noopener">Create a cloud environment</a> for the repository.'
+      ]
+    },
+    {
+      id: 'changes-make',
+      title: 'How to make a change',
+      ordered: true,
+      items: [
+        'Start a cloud session and describe the change.',
+        'Claude makes the change and sends you screenshots on desktop and mobile.',
+        'Ask for fixes or confirm that it looks right.',
+        'Claude opens a <a href="https://github.com/Florens-Institute/Florens_Institute/pulls" target="_blank" rel="noopener">pull request</a> and sends you the preview link when it’s ready.',
+        'Check the preview, then ask for corrections or confirm that everything is fine.',
+        'Claude publishes the change and tells you when it’s live, usually within a few minutes.'
+      ]
+    }
+  ]
+}
+
+const { topic } = Astro.props
+
+const parts = topics[topic]
+---
+
+<div class="component-demo-instructions">
+  <div class="component-demo-instructions__columns">
+    {parts.map((part) => {
+      const List = part.ordered ? 'ol' : 'ul'
+
+      return (
+        <section class="component-demo-instructions__part" aria-labelledby={part.id}>
+          <h3 id={part.id} class="component-demo-instructions__heading">
+            {part.title}
+          </h3>
+
+          <List class="component-demo-instructions__list">
+            {part.items.map((item) => (
+              <li set:html={keepLastWordsTogether(item)} />
+            ))}
+          </List>
+        </section>
+      )
+    })}
+  </div>
+</div>
+
+<style lang="scss">
+  .component-demo-instructions {
+    display: flex;
+    flex-direction: column;
+    gap: 4.8rem;
+
+    &__columns {
+      display: grid;
+      gap: 4.8rem;
+
+      @include up(lg) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    &__part {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    &__heading {
+      @extend %text-label;
+
+      margin: 0;
+    }
+
+    &__list {
+      @extend %text-lg;
+
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin: 0;
+      padding-left: 2.4rem;
+      text-wrap: pretty;
+
+      :global(code) {
+        font-size: 0.85em;
+        overflow-wrap: anywhere;
+      }
+
+      :global(a) {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+
+        &:hover {
+          color: var(--color-pink-dark);
+        }
+      }
+    }
+  }
+</style>

@@ -1,0 +1,383 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'form'> {
+  title?: string
+  email?: string
+  action?: string
+}
+
+const {
+  title = 'Contact Us',
+  email,
+  action = '/api/contact/',
+  id = `contact-form-${crypto.randomUUID().slice(0, 8)}`,
+  class: className,
+  ...attributes
+} = Astro.props
+
+const fallback = email ? ` or write to ${email}` : ''
+
+const messages = {
+  sending: 'Sending your message…',
+  sent: 'Thank you. Your message has been sent.',
+  invalid: 'Please enter your first name, a valid email address and a message.',
+  error: `Your message couldn’t be sent. Please try again${fallback}.`
+}
+---
+
+<form
+  id={id}
+  class:list={['component-contact-form', className]}
+  action={action}
+  method="post"
+  aria-labelledby={`${id}-title`}
+  data-contact-form
+  data-messages={JSON.stringify(messages)}
+  {...attributes}
+>
+  <h3 id={`${id}-title`} class="component-contact-form__title">
+    {title}
+  </h3>
+
+  <div class="component-contact-form__body">
+    <div class="component-contact-form__fields">
+      <div class="component-contact-form__row">
+        <div class="component-contact-form__field">
+          <input
+            id={`${id}-first-name`}
+            class="component-contact-form__input"
+            type="text"
+            name="firstName"
+            autocomplete="given-name"
+            maxlength="100"
+            placeholder=" "
+            required
+          />
+
+          <label class="component-contact-form__label" for={`${id}-first-name`}>
+            First name
+          </label>
+        </div>
+
+        <div class="component-contact-form__field">
+          <input
+            id={`${id}-last-name`}
+            class="component-contact-form__input"
+            type="text"
+            name="lastName"
+            autocomplete="family-name"
+            maxlength="100"
+            placeholder=" "
+          />
+
+          <label class="component-contact-form__label" for={`${id}-last-name`}>
+            Last name (optional)
+          </label>
+        </div>
+      </div>
+
+      <div class="component-contact-form__field">
+        <input
+          id={`${id}-email`}
+          class="component-contact-form__input"
+          type="email"
+          name="email"
+          autocomplete="email"
+          maxlength="254"
+          placeholder=" "
+          required
+        />
+
+        <label class="component-contact-form__label" for={`${id}-email`}>
+          Email address
+        </label>
+      </div>
+
+      <div class="component-contact-form__field component-contact-form__field--message">
+        <textarea
+          id={`${id}-message`}
+          class="component-contact-form__input component-contact-form__input--message"
+          name="message"
+          maxlength="5000"
+          placeholder=" "
+          required
+        ></textarea>
+
+        <label class="component-contact-form__label" for={`${id}-message`}>
+          Message
+        </label>
+      </div>
+    </div>
+
+    <p class="component-contact-form__status" role="status" data-contact-form-status></p>
+
+    <div class="component-contact-form__actions">
+      <button
+        class="component-contact-form__action component-contact-form__action--cancel"
+        type="button"
+        data-contact-form-cancel
+      >
+        Cancel
+      </button>
+
+      <button class="component-contact-form__action component-contact-form__action--send" type="submit">
+        Send message
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+  type Status = 'sending' | 'sent' | 'invalid' | 'error'
+
+  const isStatus = (value: unknown): value is Exclude<Status, 'sending'> =>
+    value === 'sent' || value === 'invalid' || value === 'error'
+
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    const cancel = form.querySelector<HTMLButtonElement>('[data-contact-form-cancel]')
+    const status = form.querySelector<HTMLElement>('[data-contact-form-status]')
+
+    if (!cancel || !status) {
+      return
+    }
+
+    const messages: Record<Status, string> = JSON.parse(form.dataset.messages ?? '{}')
+
+    const show = (state?: Status) => {
+      status.textContent = state ? messages[state] : ''
+      status.dataset.state = state ?? ''
+    }
+
+    form.addEventListener('reset', () => show())
+
+    cancel.addEventListener('click', () => {
+      form.reset()
+      form.dispatchEvent(
+        new CustomEvent('contact-form:cancel', {
+          bubbles: true
+        })
+      )
+    })
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+
+      if (form.getAttribute('aria-busy') === 'true') {
+        return
+      }
+
+      form.setAttribute('aria-busy', 'true')
+      show('sending')
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: {
+            Accept: 'application/json'
+          }
+        })
+
+        const result = await response.json().catch(() => ({}))
+        const state = isStatus(result.status) ? result.status : 'error'
+
+        if (state === 'sent') {
+          form.reset()
+        }
+
+        show(state)
+      } catch {
+        show('error')
+      } finally {
+        form.removeAttribute('aria-busy')
+      }
+    })
+  })
+</script>
+
+<style lang="scss">
+  .component-contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    align-items: center;
+    width: 100%;
+    max-width: 85.1rem;
+    padding: 4rem;
+    text-align: left;
+    background-color: var(--color-cosmic-latte);
+    color: var(--color-charcoal);
+    border: 0.1rem solid var(--color-pink-dark);
+
+    &[hidden] {
+      display: none;
+    }
+
+    @include down(md) {
+      gap: 2rem;
+      padding: 3rem 2rem;
+    }
+
+    &__title {
+      @extend %font-primary;
+
+      margin: 0;
+      font-size: 3rem;
+      font-weight: 400;
+      line-height: 1.36;
+      letter-spacing: -0.01em;
+
+      @include down(md) {
+        font-size: 2.4rem;
+      }
+    }
+
+    &__body {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      width: 100%;
+      padding-top: 2rem;
+
+      @include down(md) {
+        padding-top: 1rem;
+      }
+    }
+
+    &__fields {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    &__row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4.4rem;
+
+      @include down(md) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+      }
+    }
+
+    &__field {
+      display: grid;
+      padding-bottom: 2rem;
+      border-bottom: 0.1rem solid var(--color-gray);
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+      &:focus-within {
+        border-bottom-color: var(--color-pink-dark);
+        box-shadow: 0 0.1rem 0 var(--color-pink-dark);
+      }
+    }
+
+    &__input,
+    &__label {
+      grid-area: 1 / 1;
+      font-size: 2rem;
+      line-height: 1.36;
+      letter-spacing: -0.01em;
+    }
+
+    &__input {
+      @extend %font-text;
+
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      color: var(--color-charcoal);
+      background-color: transparent;
+      border: 0;
+      border-radius: 0;
+      outline: 0;
+      caret-color: var(--color-pink-dark);
+
+      &--message {
+        min-height: 8.2rem;
+        resize: none;
+        field-sizing: content;
+      }
+
+      &:not(:placeholder-shown) + .component-contact-form__label {
+        visibility: hidden;
+      }
+    }
+
+    &__label {
+      @extend %font-secondary;
+
+      align-self: start;
+      color: var(--color-gray);
+      text-transform: lowercase;
+      pointer-events: none;
+    }
+
+    &__status {
+      @extend %font-text;
+
+      margin: 0;
+      font-size: 1.6rem;
+      line-height: 1.3;
+      text-align: center;
+
+      &:empty {
+        display: none;
+      }
+
+      &[data-state='invalid'],
+      &[data-state='error'] {
+        color: var(--color-pink-dark);
+      }
+    }
+
+    &__actions {
+      display: flex;
+      gap: 2rem;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    &__action {
+      @extend %font-secondary;
+      @extend %outline;
+
+      margin: 0;
+      padding: 0;
+      font-size: 1.7rem;
+      line-height: 1.36;
+      text-transform: lowercase;
+      cursor: pointer;
+      background-color: transparent;
+      border: 0;
+      border-bottom: 0.1rem solid currentcolor;
+      transition: color 0.2s ease;
+
+      &--cancel {
+        color: var(--color-charcoal);
+
+        &:hover {
+          color: var(--color-pink-dark);
+        }
+      }
+
+      &--send {
+        color: var(--color-pink-dark);
+
+        &:hover {
+          color: var(--color-charcoal);
+        }
+      }
+    }
+
+    &[aria-busy='true'] &__action--send {
+      cursor: progress;
+      opacity: 0.5;
+    }
+  }
+</style>

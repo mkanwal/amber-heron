@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'h2'> {
+  label: string
+  level?: 2 | 3 | 4
+  variant?: 'light' | 'dark'
+}
+
+const { label, level = 2, variant = 'light', class: className, ...attributes } = Astro.props
+
+const Heading = `h${level}`
+---
+
+<Heading class:list={['component-separator', `component-separator--${variant}`, className]} {...attributes}>
+  <span class="component-separator__text">{label}</span>
+</Heading>
+
+<style lang="scss">
+  .component-separator {
+    @extend %text-label;
+
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+    color: var(--color-charcoal);
+    text-transform: lowercase;
+
+    @include down(md) {
+      font-size: 1.6rem;
+    }
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 0.1rem;
+      background-color: var(--color-gray-light);
+    }
+
+    &--dark {
+      color: var(--color-cosmic-latte);
+
+      &::before,
+      &::after {
+        background-color: color-mix(in srgb, currentcolor, transparent 70%);
+      }
+    }
+
+    &__text {
+      flex-shrink: 0;
+      text-indent: 0.2em;
+      max-width: 70%;
+      text-align: center;
+    }
+  }
+</style>

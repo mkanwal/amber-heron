@@ -1,0 +1,26 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'button'> {
+  type?: 'button' | 'submit' | 'reset'
+  label: string
+  variant?: 'primary' | 'secondary'
+  size?: 'lg' | 'md' | 'sm'
+}
+
+const { type = 'button', label, variant = 'primary', size = 'lg', class: className, ...attributes } = Astro.props
+---
+
+<button
+  class:list={['component-button', `component-button--${variant}`, `component-button--${size}`, className]}
+  type={type}
+  {...attributes}
+>
+  {label}
+</button>
+
+<style lang="scss">
+  .component-button {
+    @include button;
+  }
+</style>

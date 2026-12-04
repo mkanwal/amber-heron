@@ -1,0 +1,63 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'figure'> {
+  text: string
+  cite: string
+  variant?: 'light' | 'dark'
+}
+
+const { text, cite, variant = 'light', class: className, ...attributes } = Astro.props
+---
+
+<figure class:list={['component-quote', `component-quote--${variant}`, className]} {...attributes}>
+  <blockquote class="component-quote__text">
+    <p>“{text}”</p>
+  </blockquote>
+
+  <figcaption class="component-quote__cite">{cite}</figcaption>
+</figure>
+
+<style lang="scss">
+  .component-quote {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin: 0;
+    padding: 2.4rem;
+    color: var(--color-charcoal);
+    background-color: var(--color-white);
+    border: 0.1rem solid currentcolor;
+
+    @include up(md) {
+      padding: 2.4rem 4rem 3.2rem 2.4rem;
+    }
+
+    &--dark {
+      color: var(--color-cosmic-latte);
+      background-color: color-mix(in srgb, var(--color-charcoal), var(--color-white) 10%);
+    }
+
+    &__text {
+      @extend %text-lg;
+
+      margin: 0;
+      text-wrap: pretty;
+
+      p {
+        margin: 0;
+      }
+    }
+
+    &__cite {
+      @extend %text-caption;
+
+      font-size: 1.4rem;
+      color: var(--color-pink-dark);
+    }
+
+    &--dark &__cite {
+      color: var(--color-pink-light);
+    }
+  }
+</style>

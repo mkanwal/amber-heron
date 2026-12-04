@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'a'> {
+  label: string
+  href: string
+  target?: '_self' | '_blank'
+  variant?: 'primary' | 'secondary'
+  size?: 'lg' | 'md' | 'sm'
+}
+
+const { label, href, target, variant = 'primary', size = 'lg', class: className, ...attributes } = Astro.props
+
+const rel = target === '_blank' ? 'noopener noreferrer' : undefined
+---
+
+<a
+  class:list={['component-link', `component-link--${variant}`, `component-link--${size}`, className]}
+  href={href}
+  target={target}
+  rel={rel}
+  {...attributes}
+>
+  {label}
+</a>
+
+<style lang="scss">
+  .component-link {
+    @include button;
+  }
+</style>

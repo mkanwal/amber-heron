@@ -1,0 +1,180 @@
+---
+const groups = [
+  {
+    name: 'Base',
+    colors: [
+      {
+        name: 'Charcoal',
+        token: '--color-charcoal',
+        hex: '#2D2C2C'
+      },
+      {
+        name: 'Cosmic Latte',
+        token: '--color-cosmic-latte',
+        hex: '#FFFBE7'
+      }
+    ]
+  },
+  {
+    name: 'Pink',
+    colors: [
+      {
+        name: 'Light Tint',
+        token: '--color-pink-light',
+        hex: '#FBDADF'
+      },
+      {
+        name: 'Dark Tint',
+        token: '--color-pink-dark',
+        hex: '#D0365F'
+      }
+    ]
+  },
+  {
+    name: 'Green',
+    colors: [
+      {
+        name: 'Light Tint',
+        token: '--color-green-light',
+        hex: '#EAECD6'
+      },
+      {
+        name: 'Dark Tint',
+        token: '--color-green-dark',
+        hex: '#5A702E'
+      }
+    ]
+  },
+  {
+    name: 'Utility',
+    colors: [
+      {
+        name: 'White',
+        token: '--color-white',
+        hex: '#FFFFFF'
+      },
+      {
+        name: 'Gray',
+        token: '--color-gray',
+        hex: '#727272'
+      },
+      {
+        name: 'Light Gray',
+        token: '--color-gray-light',
+        hex: '#CACACA'
+      },
+      {
+        name: 'Black',
+        token: '--color-black',
+        hex: '#000000'
+      }
+    ]
+  }
+]
+---
+
+<div class="component-demo-colors">
+  {groups.map((group) => (
+    <section class="component-demo-colors__group">
+      <h3 class="component-demo-colors__name">{group.name}</h3>
+
+      <ul class="component-demo-colors__list">
+        {group.colors.map((color) => (
+          <li class="component-demo-colors__item">
+            <span class="component-demo-colors__swatch" style={`background-color: var(${color.token})`}>
+              <code>var({color.token})</code>
+            </span>
+
+            <div class="component-demo-colors__info">
+              <p class="component-demo-colors__title">
+                <strong>{color.name}</strong>
+
+                <span>{color.hex}</span>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style lang="scss">
+  .component-demo-colors {
+    display: grid;
+    gap: 2.4rem;
+
+    @include up(lg) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    &__group {
+      border: 0.1rem solid var(--color-pink-light);
+    }
+
+    &__name {
+      @extend %text-label;
+
+      margin: 0;
+      padding: 1.6rem 2rem;
+      border-bottom: 0.1rem solid var(--color-pink-light);
+    }
+
+    &__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    &__item {
+      @extend %text-md;
+
+      display: flex;
+      flex-direction: column;
+
+      & + & {
+        border-left: 0.1rem solid var(--color-pink-light);
+      }
+    }
+
+    &__swatch {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 16rem;
+      padding: 1.6rem 2rem;
+      text-align: center;
+      border-bottom: 0.1rem solid var(--color-pink-light);
+
+      code {
+        padding: 0.4rem 0.8rem;
+        font-size: 1.5rem;
+        color: var(--color-charcoal);
+        overflow-wrap: anywhere;
+        background-color: var(--color-cosmic-latte);
+      }
+    }
+
+    &__title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.6rem;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 0;
+    }
+
+    &__info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 2.2rem 2rem 1.8rem;
+
+      strong {
+        font-weight: 500;
+      }
+    }
+  }
+</style>

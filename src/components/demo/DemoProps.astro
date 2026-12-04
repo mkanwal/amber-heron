@@ -1,0 +1,474 @@
+---
+import DemoFields from './DemoFields.astro'
+
+interface Props {
+  component:
+    | 'button'
+    | 'contact-form'
+    | 'link'
+    | 'quote'
+    | 'separator'
+    | 'tag'
+    | 'about'
+    | 'animation'
+    | 'contact'
+    | 'library'
+    | 'questions'
+    | 'side-navigation'
+    | 'team'
+    | 'work'
+    | 'seo'
+}
+
+const variantProp = {
+  name: 'variant',
+  type: "'light' | 'dark'",
+  default: "'light'",
+  description: 'Colour scheme: <code>light</code> for light backgrounds, <code>dark</code> for dark backgrounds.'
+}
+
+const sizeProp = {
+  name: 'size',
+  type: "'lg' | 'md' | 'sm'",
+  default: "'lg'",
+  description:
+    'Size: <code>lg</code> follows the design, <code>md</code> is for compact areas, <code>sm</code> is for small controls.'
+}
+
+const components = {
+  button: [
+    {
+      name: 'type',
+      type: "'button' | 'submit' | 'reset'",
+      default: "'button'",
+      description: 'Button behaviour. Use <code>submit</code> to send a form. To go to another page, use Link instead.'
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Text shown on the button, in small caps.'
+    },
+    {
+      name: 'variant',
+      type: "'primary' | 'secondary'",
+      default: "'primary'",
+      description:
+        'Colour: <code>primary</code> is pink, for the main action in a section. <code>secondary</code> is gray, for less important actions.'
+    },
+    sizeProp
+  ],
+  'contact-form': [
+    {
+      name: 'title',
+      type: 'string',
+      default: "'Contact Us'",
+      description: 'Heading at the top of the form.'
+    },
+    {
+      name: 'email',
+      type: 'string',
+      default: 'undefined',
+      description: 'Email address offered when a message can’t be sent.'
+    },
+    {
+      name: 'action',
+      type: 'string',
+      default: "'/api/contact/'",
+      description: 'Address the form is sent to.'
+    }
+  ],
+  link: [
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Text shown on the link, in small caps.'
+    },
+    {
+      name: 'href',
+      type: 'string',
+      description:
+        'URL or path of the page to open, for example <code>/about</code> or <code>https://example.com</code>.'
+    },
+    {
+      name: 'target',
+      type: "'_self' | '_blank'",
+      default: "'_self'",
+      description:
+        'Where the page opens. With <code>_blank</code> it opens in a new tab and the link gets <code>rel="noopener noreferrer"</code>.'
+    },
+    {
+      name: 'variant',
+      type: "'primary' | 'secondary'",
+      default: "'primary'",
+      description:
+        'Colour: <code>primary</code> is pink, for the main link in a section. <code>secondary</code> is gray, for less important links.'
+    },
+    sizeProp
+  ],
+  quote: [
+    {
+      name: 'text',
+      type: 'string',
+      description: 'Quotation without quotation marks. The component adds curly quotation marks.'
+    },
+    {
+      name: 'cite',
+      type: 'string',
+      description: 'Author and source of the quotation, for example Derek Parfit, On What Matters.'
+    },
+    variantProp
+  ],
+  separator: [
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Text of the heading, shown in small caps, for example Team.'
+    },
+    {
+      name: 'level',
+      type: '2 | 3 | 4',
+      default: '2',
+      description:
+        'Heading level, rendered as <code>h2</code>, <code>h3</code> or <code>h4</code>. Choose the level that keeps the page outline in order.'
+    },
+    variantProp
+  ],
+  tag: [
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Text shown in the tag, for example The world we accept.'
+    },
+    {
+      name: 'icon',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Shows a plus sign and renders the tag as a <code>button</code>. Add <code>aria-expanded</code> when the button opens or closes content.'
+    },
+    variantProp
+  ],
+  about: [
+    {
+      name: 'heading',
+      type: 'string',
+      description: 'Heading of the section, shown in small caps between two lines, for example About.'
+    },
+    {
+      name: 'title',
+      type: 'string',
+      default: 'undefined',
+      description:
+        'Main statement, shown large under the heading. The content of the block, written in Markdown, is shown as paragraphs under it.'
+    },
+    {
+      name: 'description',
+      type: 'string',
+      default: 'undefined',
+      description: 'Text shown under the title.'
+    },
+    {
+      name: 'steps',
+      type: '{ label, note?, muted? }[]',
+      default: '[]',
+      description:
+        'Numbered boxes shown in a row, each leading to the next with an arrow. <code>label</code> is the text, <code>note</code> adds a star and a small white box shown on hover or tap, and <code>muted</code> shows the number in grey.'
+    },
+    {
+      name: 'summary',
+      type: 'string',
+      default: 'undefined',
+      description: 'Closing line at the bottom of the section.'
+    }
+  ],
+  animation: [
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Name read by screen readers for the wordmark, for example <code>flor·ens</code>.'
+    },
+    {
+      name: 'tagline',
+      type: 'string',
+      description: 'Line under the wordmark on the first screen.'
+    },
+    {
+      name: 'meaning',
+      type: '{ type, meaning }',
+      description: 'Meaning of the full name, shown under the tagline when the wordmark is hovered on the first screen.'
+    },
+    {
+      name: 'motto',
+      type: 'string',
+      description: 'Line shown in the corner while the flower blooms.'
+    },
+    {
+      name: 'roots',
+      type: '[{ word, type, meaning }, { word, type, meaning }]',
+      description: 'Two word roots shown next to the flowers while the flower blooms.'
+    },
+    {
+      name: 'quotes',
+      type: '[{ text, cite }] | [{ text, cite }, { text, cite }]',
+      description:
+        'With two quotes, the first is shown with the finished flower and the second under the hills. With one, it is shown under the hills.'
+    },
+    {
+      name: 'hills',
+      type: '[{ title, ambition, points, outcome, label }, …]',
+      description:
+        'The lower hill first, then the higher one. <code>label</code> is shown above the hill, the rest in the panel that opens on hover or tap. <code>points</code> is a list of up to three <code>{ title, text }</code> boxes shown side by side.'
+    },
+    {
+      name: 'figures',
+      type: '[string, string, string]',
+      description: 'Names in the menu on the right. They jump to the flower, the text and the hills.'
+    },
+    {
+      name: 'captions',
+      type: '[string, string]',
+      default: 'undefined',
+      description:
+        'Two lines shown after the flower, before the text scrolls in, in the same style as the motto: the first at the bottom, then the second at the top right.'
+    },
+    {
+      name: 'heading',
+      type: 'string',
+      default: 'undefined',
+      description:
+        'Heading of the text that scrolls over the flower. The content of the block is the text itself. Without content the text is left out.'
+    },
+    {
+      name: 'deck',
+      type: 'string',
+      default: 'undefined',
+      description: 'Short text under the heading.'
+    },
+    {
+      name: 'note',
+      type: 'string',
+      default: 'undefined',
+      description:
+        'Footnote at the end of the text, in italics. Link to it from the text with <code>#animation-note</code>.'
+    },
+    {
+      name: 'hint',
+      type: 'string',
+      default: "'Scroll'",
+      description: 'Scroll prompt at the bottom of the screen.'
+    },
+    {
+      name: 'play',
+      type: 'string',
+      default: "'Play'",
+      description: 'Text of the button that plays the animation.'
+    },
+    {
+      name: 'pause',
+      type: 'string',
+      default: "'Pause'",
+      description: 'Text of the same button while the animation plays.'
+    },
+    {
+      name: 'skip',
+      type: 'string',
+      default: "'Skip animation'",
+      description:
+        'Text of the link that keyboard users see first. It jumps past the opening animation to the heading of the text.'
+    }
+  ],
+  contact: [
+    {
+      name: 'heading',
+      type: 'string',
+      description: 'Heading of the section, shown in small caps between two lines, for example Contact.'
+    },
+    {
+      name: 'text',
+      type: 'string',
+      default: 'undefined',
+      description: 'Text shown under the heading.'
+    },
+    {
+      name: 'note',
+      type: '{ word, text }',
+      default: 'undefined',
+      description:
+        'Short remark shown in a small white box when the visitor hovers over or taps <code>word</code>, a word from <code>text</code>. The word turns pink while the box is shown.'
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: "'Our contact information'",
+      description: 'Text shown before the email address, in small caps.'
+    },
+    {
+      name: 'email',
+      type: 'string',
+      description: 'Email address. It opens a new email and is offered in the form when a message can’t be sent.'
+    },
+    {
+      name: 'button',
+      type: 'string',
+      default: "'Get in touch'",
+      description: 'Text of the button that opens the contact form.'
+    }
+  ],
+  library: [
+    {
+      name: 'heading',
+      type: 'string',
+      description: 'Heading of the section, shown in small caps between two lines, for example Artifacts.'
+    },
+    {
+      name: 'description',
+      type: 'string',
+      default: 'undefined',
+      description: 'Short text shown under the heading.'
+    },
+    {
+      name: 'quotes',
+      type: '{ text, author, work?, year? }[]',
+      description:
+        'Quotes shown one at a time, in order. The visitor steps through them with the arrows or picks one with the dots. In <code>text</code> an empty line starts a new paragraph and a new line starts a new line. In <code>work</code> put the title in <code>*stars*</code> for italics, and write every source the same way: author, work, year.'
+    }
+  ],
+  'side-navigation': [
+    {
+      name: 'home',
+      type: '{ label, href }',
+      description:
+        'Green bar that leads back to the top, for example <code>{ label: &#39;Home&#39;, href: &#39;#intro&#39; }</code>.'
+    },
+    {
+      name: 'sections',
+      type: '{ label, href }[]',
+      description:
+        'Sections of the page, in order. <code>href</code> is <code>#</code> and the <code>id</code> of the section. A section that is not listed counts as part of the one above it.'
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: "'Sections'",
+      description: 'Name of the navigation read by screen readers.'
+    }
+  ],
+  questions: [
+    {
+      name: 'heading',
+      type: 'string',
+      description: 'Heading of the section, shown in small caps between two lines, for example Questions.'
+    },
+    {
+      name: 'questions',
+      type: 'string[]',
+      description:
+        "IDs of the questions to show, in order, for example <code>['ethics-and-aesthetics', 'fda-lives-saved']</code>. The build fails if an ID does not exist."
+    },
+    {
+      name: 'interval',
+      type: 'number',
+      default: '4',
+      description: 'Seconds before the next question is shown.'
+    },
+    {
+      name: 'pause',
+      type: 'string',
+      default: "'Pause questions'",
+      description: 'Name of the button that stops the questions, read by screen readers.'
+    },
+    {
+      name: 'play',
+      type: 'string',
+      default: "'Play questions'",
+      description: 'Name of the same button while the questions are stopped.'
+    }
+  ],
+  team: [
+    {
+      name: 'heading',
+      type: 'string',
+      description: 'Heading of the section, shown in small caps between two lines, for example Advisors.'
+    },
+    {
+      name: 'description',
+      type: 'string',
+      default: 'undefined',
+      description: 'Short text shown under the heading.'
+    },
+    {
+      name: 'people',
+      type: 'string[]',
+      description:
+        "IDs of the people to show, in order, for example <code>['steven-pinker', 'tyler-cowen']</code>. The build fails if an ID does not exist."
+    },
+    {
+      name: 'relation',
+      type: "'employee' | 'advisor'",
+      default: "'employee'",
+      description:
+        'How the people are linked to the institute in the structured data. Use <code>advisor</code> for advisors and <code>employee</code> for the team.'
+    }
+  ],
+  work: [
+    {
+      name: 'heading',
+      type: 'string',
+      description: 'Heading of the section, shown in small caps between two lines, for example Work.'
+    },
+    {
+      name: 'work',
+      type: 'string[]',
+      description:
+        "IDs of the items to show, in order, for example <code>['new-humanists', 'silverlinings']</code>. The build fails if an ID does not exist."
+    }
+  ],
+  seo: [
+    {
+      name: 'title',
+      type: 'string',
+      description: 'Page title in the browser tab, search results and link previews. 30 to 60 characters.'
+    },
+    {
+      name: 'description',
+      type: 'string',
+      description: 'Page summary in search results and link previews. 120 to 160 characters.'
+    },
+    {
+      name: 'canonical',
+      type: 'string',
+      default: 'Page address',
+      description: 'Preferred address of the page. Set it only when the content is duplicated.'
+    },
+    {
+      name: 'image',
+      type: '{ src: string; alt: string }',
+      default: 'None',
+      description:
+        'Picture in link previews. <code>src</code> is a 1200 × 630 px file next to the page, <code>alt</code> describes what it shows.'
+    },
+    {
+      name: 'noindex',
+      type: 'boolean',
+      default: 'false',
+      description: 'Hides the page from search results and the sitemap.'
+    },
+    {
+      name: 'nofollow',
+      type: 'boolean',
+      default: 'false',
+      description: 'Asks search engines not to follow links on the page.'
+    },
+    {
+      name: 'updatedAt',
+      type: 'Date',
+      default: 'None',
+      description: 'Day of the last content change. Content pages set it in <code>date.updated</code>.'
+    }
+  ]
+}
+
+const { component } = Astro.props
+---
+
+<DemoFields label="Prop" fields={components[component]} />

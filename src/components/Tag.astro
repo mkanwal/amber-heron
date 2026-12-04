@@ -1,0 +1,64 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'span'> {
+  label: string
+  variant?: 'light' | 'dark'
+  icon?: boolean
+}
+
+const { label, variant = 'light', icon = false, class: className, ...attributes } = Astro.props
+
+const Element = icon ? 'button' : 'span'
+const type = icon ? 'button' : undefined
+---
+
+<Element class:list={['component-tag', `component-tag--${variant}`, className]} type={type} {...attributes}>
+  <span class="component-tag__text">{label}</span>
+
+  {icon && (
+    <svg class="component-tag__icon" viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M6 0v12M0 6h12" />
+    </svg>
+  )}
+</Element>
+
+<style lang="scss">
+  .component-tag {
+    @extend %font-primary;
+    @extend %text-md;
+    @extend %outline;
+
+    display: inline-flex;
+    gap: 1.2rem;
+    align-items: center;
+    margin: 0;
+    padding: 0.6rem 1.2rem;
+    color: var(--color-charcoal);
+    text-decoration: none;
+    background-color: var(--color-white);
+    border: 0.1rem solid currentcolor;
+
+    &--dark {
+      color: var(--color-cosmic-latte);
+      background-color: color-mix(in srgb, var(--color-charcoal), var(--color-white) 10%);
+
+      &:focus-visible {
+        outline-color: var(--color-cosmic-latte);
+      }
+    }
+
+    &:is(button) {
+      cursor: pointer;
+    }
+
+    &__icon {
+      flex-shrink: 0;
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 1.2;
+    }
+  }
+</style>

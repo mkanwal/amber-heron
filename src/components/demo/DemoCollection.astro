@@ -1,0 +1,243 @@
+---
+import DemoFields from './DemoFields.astro'
+
+interface Props {
+  collection: 'people' | 'work' | 'questions' | 'pages' | 'footer' | 'header'
+}
+
+const collections = {
+  people: [
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Full name without titles.',
+      example: 'Steven Pinker'
+    },
+    {
+      name: 'credentials',
+      type: 'string',
+      description: 'Titles shown after the name.',
+      example: 'PhD, MS'
+    },
+    {
+      name: 'role',
+      type: 'string',
+      description: 'Job title shown under the name.',
+      example: 'Founder, CEO'
+    },
+    {
+      name: 'portrait',
+      type: 'image',
+      description: 'Sketch portrait shown on the card. JPEG, 1200 × 1040 px.',
+      example: './images/portrait.jpg'
+    },
+    {
+      name: 'photo',
+      type: 'image',
+      description: 'Photo shown when the card opens. The site shows it in black and white. JPEG, 1200 × 1040 px.',
+      example: './images/photo.jpg'
+    },
+    {
+      name: 'website',
+      type: "URL | ''",
+      description: 'Personal website.',
+      example: 'https://example.com/'
+    },
+    {
+      name: 'body',
+      type: 'Markdown',
+      description: 'Short bio.',
+      example: 'Bioethicist, PhD with Steven Pinker.'
+    }
+  ],
+  work: [
+    {
+      name: 'title',
+      type: 'string',
+      description:
+        'Title shown on the card. Words in <code>*stars*</code> are slanted. A <code>\\n</code> in a quoted title starts a new line on desktop.',
+      example: 'A *Love Letter* to Humans'
+    },
+    {
+      name: 'image.src',
+      type: 'image',
+      description: 'Illustration shown on the card.',
+      example: './images/image.png'
+    },
+    {
+      name: 'image.alt',
+      type: 'string',
+      description: 'Short description of the illustration for screen readers and search engines.',
+      example: 'Botanical line drawing of a flowering plant'
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description:
+        'Text of the link on the card. Say where it leads, for example the project name, because search engines flag generic texts like "Read more".',
+      example: 'Visit Silverlinings.bio'
+    },
+    {
+      name: 'url',
+      type: 'URL',
+      description: 'Address the link opens.',
+      example: 'https://silverlinings.bio/'
+    },
+    {
+      name: 'body',
+      type: 'Markdown',
+      description: 'Short summary.',
+      example: 'Philanthropy once meant love for humans.'
+    }
+  ],
+  pages: [
+    {
+      name: 'title',
+      type: 'string',
+      description: 'Name of the page, used only in the content files.',
+      example: 'Homepage'
+    },
+    {
+      name: 'date.updated',
+      type: 'date',
+      description: 'Day the content last changed. Shown to search engines as the update date.',
+      example: '2026-11-27'
+    },
+    {
+      name: 'seo.title',
+      type: 'string',
+      description: 'Title shown in the browser tab, search results and link previews. 30 to 60 characters.',
+      example: 'Florens | A frontier ethics lab'
+    },
+    {
+      name: 'seo.description',
+      type: 'string',
+      description: 'Summary shown in search results and link previews. 120 to 160 characters.',
+      example: 'Florens is a frontier ethics lab built to raise humanity’s moral and scientific ambition.'
+    },
+    {
+      name: 'seo.canonical',
+      type: 'URL (optional)',
+      description: 'Preferred address of the page, only when it repeats content from another address.',
+      example: 'https://example.com/original/'
+    },
+    {
+      name: 'seo.image.src',
+      type: 'image (optional)',
+      description: 'Picture shown in link previews. JPG or PNG, 1200 × 630 px.',
+      example: './images/preview.png'
+    },
+    {
+      name: 'seo.image.alt',
+      type: 'string',
+      description: 'Short description of the preview picture. Required when the picture is set.',
+      example: 'Florens logo with the tagline'
+    },
+    {
+      name: 'seo.noindex',
+      type: 'boolean',
+      description: 'Hides the page from search engines and the sitemap.',
+      example: 'false'
+    },
+    {
+      name: 'seo.nofollow',
+      type: 'boolean',
+      description: 'Tells search engines not to follow the links on the page.',
+      example: 'false'
+    },
+    {
+      name: 'body',
+      type: 'MDX',
+      description: 'Page content: Markdown text and blocks.',
+      example: '<BlockName prop="value" />'
+    }
+  ],
+  footer: [
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Name of the institute, shown above the locations and in the copyright.',
+      example: 'Florens Institute'
+    },
+    {
+      name: 'definition',
+      type: '{ type, meaning }',
+      description:
+        'Meaning of the name, shown in a small box when the visitor hovers over the logo. Leave it out to show nothing.',
+      example: "{ type: '*adj.* Latin', meaning: 'flourishing, blooming, prosperous' }"
+    },
+    {
+      name: 'locations',
+      type: 'string[]',
+      description: 'Cities shown under the name, in one line.',
+      example: "['San Francisco, CA', 'Boston, MA']"
+    },
+    {
+      name: 'navigation',
+      type: "{ label, href, target?: '_self' | '_blank' }[]",
+      description:
+        'Links in the middle of the footer, in order. <code>href</code> is a path like <code>/about/</code>, a section like <code>/#about</code> or a full URL. Set <code>target</code> to <code>_blank</code> to open the link in a new tab.',
+      example: "{ label: 'About', href: '/about/' }"
+    },
+    {
+      name: 'social',
+      type: "{ network: 'linkedin' | 'youtube' | 'x', url }[]",
+      description: 'Social profiles shown as icons, in order. Profiles with an empty <code>url</code> are hidden.',
+      example: "{ network: 'linkedin', url: 'https://www.linkedin.com/company/example/' }"
+    },
+    {
+      name: 'credit.label',
+      type: 'string',
+      description: 'Design credit under the copyright.',
+      example: 'Designed by And–Now.'
+    },
+    {
+      name: 'credit.url',
+      type: "URL | ''",
+      description: 'Website the credit links to. Leave it empty for plain text.',
+      example: 'https://example.com/'
+    }
+  ],
+  header: [
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Name of the institute, read by screen readers on the logo link.',
+      example: 'Florens Institute'
+    },
+    {
+      name: 'definition',
+      type: '{ type, meaning }',
+      description:
+        'Meaning of the name, shown in a small box when the visitor hovers over the logo. Leave it out to show nothing.',
+      example: "{ type: '*adj.* Latin', meaning: 'flourishing, blooming, prosperous' }"
+    },
+    {
+      name: 'navigation',
+      type: "{ label, href, target?: '_self' | '_blank', sections? }[]",
+      description:
+        'Links on the right of the header, in order. <code>href</code> is a path like <code>/artifacts/</code>, a section like <code>/#about</code> or a full URL. Set <code>target</code> to <code>_blank</code> to open the link in a new tab.',
+      example: "{ label: 'Artifacts', href: '/artifacts/' }"
+    },
+    {
+      name: 'navigation[].sections',
+      type: "{ label, href, target?: '_self' | '_blank' }[]",
+      description:
+        'Optional. Links listed under the item on desktop, for example the sections of the homepage. The item then opens the list instead of going to its <code>href</code>, on mobile it stays a link.',
+      example: "{ label: 'I . About', href: '/#about' }"
+    }
+  ],
+  questions: [
+    {
+      name: 'text',
+      type: 'string',
+      description: 'Text of the question.',
+      example: 'How can we teach the FDA to count lives saved by timely research?'
+    }
+  ]
+}
+
+const { collection } = Astro.props
+---
+
+<DemoFields fields={collections[collection]} />

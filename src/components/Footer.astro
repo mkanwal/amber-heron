@@ -1,0 +1,296 @@
+---
+import Logo from '../assets/images/logo.svg'
+import LinkedIn from '../assets/icons/linkedin.svg'
+import YouTube from '../assets/icons/youtube.svg'
+import X from '../assets/icons/x.svg'
+import { footer } from '../footer.config'
+
+const { name, definition, locations, navigation, social, credit } = footer
+
+const format = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+
+const networks = {
+  linkedin: {
+    label: 'LinkedIn',
+    icon: LinkedIn
+  },
+  youtube: {
+    label: 'YouTube',
+    icon: YouTube
+  },
+  x: {
+    label: 'X',
+    icon: X
+  }
+}
+
+const profiles = social
+  .filter((profile) => profile.url !== '')
+  .map((profile) => ({
+    url: profile.url,
+    ...networks[profile.network]
+  }))
+
+const year = new Date().getFullYear()
+---
+
+<footer class="component-footer">
+  <div class="component-footer__inner -wrapper">
+    <a class="component-footer__logo" href="/" aria-label={`${name}, homepage`}>
+      <Logo class="component-footer__mark" aria-hidden="true" />
+
+      {definition && (
+        <span class="component-footer__definition" aria-hidden="true">
+          <span set:html={format(definition.type)} />
+
+          <span set:html={format(definition.meaning)} />
+        </span>
+      )}
+    </a>
+
+    {navigation.length > 0 && (
+      <nav class="component-footer__navigation" aria-label="Footer">
+        <ul class="component-footer__links">
+          {navigation.map((link) => (
+            <li>
+              <a
+                class="component-footer__link"
+                href={link.href}
+                target={link.target}
+                rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {profiles.length > 0 && (
+      <ul class="component-footer__social">
+        {profiles.map((profile) => (
+          <li>
+            <a
+              class="component-footer__profile"
+              href={profile.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${name} on ${profile.label}`}
+            >
+              <profile.icon class="component-footer__icon" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="component-footer__info">
+      <p>{name}</p>
+      {locations.length > 0 && <p>{locations.join(' | ')}</p>}
+    </div>
+
+    <div class="component-footer__legal">
+      <p>
+        © {name}, {year}
+      </p>
+      <p>
+        {credit.url !== '' ? (
+          <a class="component-footer__credit" href={credit.url} target="_blank" rel="noopener noreferrer">
+            {credit.label}
+          </a>
+        ) : (
+          credit.label
+        )}
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style lang="scss">
+  .component-footer {
+    letter-spacing: 0;
+    color: var(--color-charcoal);
+    background-color: var(--color-cosmic-latte);
+    border-top: 0.1rem solid var(--color-charcoal);
+
+    &__inner {
+      display: grid;
+      grid-template-areas:
+        'logo'
+        'navigation'
+        'social'
+        'legal'
+        'info';
+      gap: 4rem;
+      padding: 4rem 1rem;
+
+      @include up(lg) {
+        grid-template-areas:
+          'logo navigation social'
+          'info navigation legal';
+        grid-template-columns: 475fr 640fr 21.9rem;
+        gap: 7.6rem 0;
+        padding: 5.3rem 4.3rem 5.1rem;
+      }
+    }
+
+    &__logo {
+      @extend %outline;
+
+      position: relative;
+      display: block;
+      grid-area: logo;
+      width: 23.8rem;
+      color: inherit;
+
+      @media (hover: hover) {
+        &:hover .component-footer__definition {
+          visibility: visible;
+          opacity: 1;
+        }
+      }
+    }
+
+    &__definition {
+      position: absolute;
+      top: calc(100% + 0.6rem);
+      left: 0;
+      display: grid;
+      padding: 0.8rem 1.4rem;
+      font-family: var(--font-primary);
+      font-size: 1.4rem;
+      line-height: 1.35;
+      white-space: nowrap;
+      visibility: hidden;
+      pointer-events: none;
+      background-color: var(--color-white);
+      border: 0.1rem solid var(--color-charcoal);
+      opacity: 0;
+      transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+
+      :global(em) {
+        color: var(--color-pink-dark);
+        font-family: var(--font-text);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &__mark {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    &__navigation {
+      grid-area: navigation;
+    }
+
+    &__links {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      align-items: flex-start;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @include up(lg) {
+        flex-flow: row wrap;
+        max-width: 38.4rem;
+      }
+    }
+
+    &__link {
+      @extend %font-secondary;
+      @extend %outline;
+
+      display: block;
+      font-size: 1.8rem;
+      line-height: 2.2rem;
+      color: inherit;
+      text-transform: lowercase;
+      text-decoration: none;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--color-pink-dark);
+      }
+    }
+
+    &__social {
+      display: flex;
+      grid-area: social;
+      gap: 1.8rem;
+      align-items: flex-start;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @include up(lg) {
+        gap: 1.5rem;
+      }
+    }
+
+    &__profile {
+      @extend %outline;
+
+      display: block;
+      color: inherit;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--color-pink-dark);
+      }
+    }
+
+    &__icon {
+      display: block;
+      width: 3.6rem;
+      height: 3.6rem;
+
+      @include up(lg) {
+        width: 3rem;
+        height: 3rem;
+      }
+    }
+
+    &__info,
+    &__legal {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 1.8rem;
+      line-height: 2.2rem;
+
+      p {
+        margin: 0;
+      }
+    }
+
+    &__info {
+      grid-area: info;
+    }
+
+    &__legal {
+      grid-area: legal;
+    }
+
+    &__credit {
+      @extend %outline;
+
+      color: inherit;
+      text-underline-offset: 0.3rem;
+    }
+  }
+</style>

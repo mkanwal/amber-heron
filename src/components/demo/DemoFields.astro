@@ -1,0 +1,131 @@
+---
+interface Props {
+  label?: string
+  fields: {
+    name: string
+    type?: string
+    default?: string
+    example?: string
+    description: string
+  }[]
+}
+
+const keepLastWordsTogether = (text: string) => text.replace(/ (\S+)$/, '\u00A0$1')
+
+const { label = 'Field', fields } = Astro.props
+const typed = fields.some((field) => field.type)
+const defaults = fields.some((field) => field.default)
+const examples = fields.some((field) => field.example)
+---
+
+<table class="component-demo-fields">
+  <thead>
+    <tr>
+      <th scope="col">{label}</th>
+
+      {typed && <th scope="col">Type</th>}
+
+      {defaults && <th scope="col">Default</th>}
+
+      {examples && <th scope="col">Example</th>}
+
+      <th scope="col">Description</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {fields.map((field) => (
+      <tr>
+        <th scope="row">
+          <code>{field.name}</code>
+        </th>
+
+        {typed && (
+          <td data-label="Type">
+            <code>{field.type}</code>
+          </td>
+        )}
+
+        {defaults && <td data-label="Default">{field.default ? <code>{field.default}</code> : 'Required'}</td>}
+
+        {examples && <td data-label="Example">{field.example && <code>{field.example}</code>}</td>}
+
+        <td data-label="Description" set:html={keepLastWordsTogether(field.description)} />
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style lang="scss">
+  .component-demo-fields {
+    @extend %text-md;
+
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 1.2rem 1.6rem 1.2rem 0;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 0.1rem solid var(--color-pink-light);
+    }
+
+    thead th {
+      @extend %text-caption;
+
+      font-size: 1.4rem;
+      font-weight: 400;
+    }
+
+    tbody th {
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    td {
+      text-wrap: pretty;
+    }
+
+    :global(code) {
+      font-size: 0.9em;
+      overflow-wrap: anywhere;
+    }
+
+    @include down(md) {
+      thead {
+        position: absolute;
+        overflow: hidden;
+        clip-path: inset(50%);
+        width: 0.1rem;
+        height: 0.1rem;
+        white-space: nowrap;
+      }
+
+      tr {
+        display: block;
+        padding: 1.2rem 0;
+        border-bottom: 0.1rem solid var(--color-pink-light);
+      }
+
+      th,
+      td {
+        display: block;
+        padding: 0.4rem 0;
+        border-bottom: 0;
+      }
+
+      td[data-label] {
+        &::before {
+          content: attr(data-label);
+          display: block;
+          font-family: var(--font-secondary);
+          font-size: 1.2rem;
+          line-height: 2.2rem;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+        }
+      }
+    }
+  }
+</style>

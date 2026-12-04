@@ -1,0 +1,284 @@
+---
+const keepLastWordsTogether = (text: string) => text.replace(/ (\S+)$/, '\u00A0$1')
+
+const checks = [
+  {
+    name: 'JavaScript',
+    summary:
+      'Checks scripts and Astro files for likely bugs, code rules and accessibility mistakes in the markup, such as an image without alt text.',
+    tool: 'ESLint with neostandard',
+    check: 'npm run lint:js',
+    fix: 'npm run format:js'
+  },
+  {
+    name: 'CSS',
+    summary:
+      'Checks styles in SCSS files and Astro style blocks for invalid values, unknown selectors, repeated properties and other common mistakes.',
+    tool: 'Stylelint',
+    check: 'npm run lint:css',
+    fix: 'npm run format:css'
+  },
+  {
+    name: 'Formatting',
+    summary:
+      'Checks that every file is laid out the same way, with the same indentation, quotes and line breaks, including JSON, Markdown and YAML.',
+    tool: 'Prettier',
+    check: 'npm run lint:prettier',
+    fix: 'npm run format:prettier'
+  },
+  {
+    name: 'Types',
+    summary:
+      'Checks that components get the right props and that content fits its fields, for example a missing value or a text where a number is expected.',
+    tool: 'Astro check with TypeScript',
+    check: 'npm run lint:types',
+    fix: null
+  },
+  {
+    name: 'Accessibility',
+    summary:
+      'Builds the site and checks every page on mobile and desktop against WCAG 2.2 AA, for example colour contrast and text alternatives.',
+    tool: 'axe',
+    check: 'npm run lint:a11y',
+    fix: null
+  }
+]
+
+const moments = [
+  {
+    name: 'When you commit',
+    text: 'The files you changed are fixed and checked. If a problem can’t be fixed automatically, the commit stops. Types and accessibility aren’t checked here.'
+  },
+  {
+    name: 'When you run them',
+    text: 'Run <code>npm run lint</code> to check everything, including types and accessibility. Run <code>npm run format</code> to fix what can be fixed automatically.'
+  },
+  {
+    name: 'On GitHub',
+    text: 'Every pull request and merge into main runs all checks as separate steps, so you can see which one failed. A failed check blocks the merge.'
+  }
+]
+
+const steps = [
+  'Run <code>npm run format</code> to fix everything that can be fixed automatically.',
+  'Run <code>npm run lint</code> to see the problems that are left to fix by hand.',
+  'Read the report. It shows the page, the file, the component and the broken rule.',
+  'Fix each problem in the code and run <code>npm run lint</code> again until it passes.'
+]
+
+const rules = [
+  'Before you finish a change, run <code>npm run format</code> and then <code>npm run lint</code>.',
+  'Don’t skip the checks with <code>--no-verify</code> or turn off a rule to make it pass.',
+  'Fix accessibility problems in the code instead of hiding them from the check.',
+  'If a rule seems wrong for this project, ask before you change the configuration.'
+]
+---
+
+<div class="component-demo-code-checks">
+  <section class="component-demo-code-checks__part" aria-labelledby="code-checks-what">
+    <h3 id="code-checks-what" class="component-demo-code-checks__heading">
+      What is checked
+    </h3>
+
+    <ul class="component-demo-code-checks__checks">
+      {checks.map((item) => (
+        <li class="component-demo-code-checks__check">
+          <h4 class="component-demo-code-checks__name">{item.name}</h4>
+
+          <p class="component-demo-code-checks__text">{keepLastWordsTogether(item.summary)}</p>
+
+          <dl class="component-demo-code-checks__meta">
+            <dt>Tool</dt>
+
+            <dd>{item.tool}</dd>
+
+            <dt>Check</dt>
+
+            <dd>
+              <code>{item.check}</code>
+            </dd>
+
+            <dt>Fix</dt>
+
+            <dd>{item.fix ? <code>{item.fix}</code> : 'By hand, using the report'}</dd>
+          </dl>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="component-demo-code-checks__part" aria-labelledby="code-checks-when">
+    <h3 id="code-checks-when" class="component-demo-code-checks__heading">
+      When the checks run
+    </h3>
+
+    <dl class="component-demo-code-checks__moments">
+      {moments.map((moment) => (
+        <div class="component-demo-code-checks__moment">
+          <dt>{moment.name}</dt>
+
+          <dd set:html={keepLastWordsTogether(moment.text)} />
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <div class="component-demo-code-checks__columns">
+    <section class="component-demo-code-checks__part" aria-labelledby="code-checks-failed">
+      <h3 id="code-checks-failed" class="component-demo-code-checks__heading">
+        When a check fails
+      </h3>
+
+      <ol class="component-demo-code-checks__list">
+        {steps.map((step) => (
+          <li set:html={keepLastWordsTogether(step)} />
+        ))}
+      </ol>
+    </section>
+
+    <section class="component-demo-code-checks__part" aria-labelledby="code-checks-rules">
+      <h3 id="code-checks-rules" class="component-demo-code-checks__heading">
+        Rules for developers and AI agents
+      </h3>
+
+      <ul class="component-demo-code-checks__list">
+        {rules.map((rule) => (
+          <li set:html={keepLastWordsTogether(rule)} />
+        ))}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<style lang="scss">
+  .component-demo-code-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 4.8rem;
+
+    &__part {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    &__heading {
+      @extend %text-label;
+
+      margin: 0;
+    }
+
+    &__checks {
+      display: grid;
+      gap: 2rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @include up(lg) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    &__check {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+      padding: 2.4rem;
+      border: 0.1rem solid var(--color-pink-light);
+    }
+
+    &__name {
+      @extend %text-h3;
+
+      margin: 0;
+    }
+
+    &__text {
+      @extend %text-lg;
+
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    &__meta {
+      @extend %text-md;
+
+      display: grid;
+      grid-template-columns: 6rem 1fr;
+      gap: 0.4rem 1.6rem;
+      margin: auto 0 0;
+
+      dt {
+        @extend %text-caption;
+
+        padding-top: 0.2rem;
+        font-size: 1.4rem;
+        opacity: 0.75;
+      }
+
+      dd {
+        margin: 0;
+      }
+
+      code {
+        font-size: 1.5rem;
+      }
+    }
+
+    &__moments {
+      display: grid;
+      gap: 2rem;
+      margin: 0;
+
+      @include up(lg) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    &__moment {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+
+      dt {
+        @extend %text-h3;
+      }
+
+      dd {
+        @extend %text-lg;
+
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      :global(code) {
+        font-size: 0.85em;
+      }
+    }
+
+    &__columns {
+      display: grid;
+      gap: 4.8rem;
+
+      @include up(lg) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    &__list {
+      @extend %text-lg;
+
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin: 0;
+      padding-left: 2.4rem;
+      text-wrap: pretty;
+
+      :global(code) {
+        font-size: 0.85em;
+      }
+    }
+  }
+</style>

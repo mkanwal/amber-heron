@@ -1,0 +1,394 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { getEntry } from 'astro:content'
+import Separator from '../components/Separator.astro'
+
+interface Props extends HTMLAttributes<'section'> {
+  heading: string
+  questions: string[]
+  interval?: number
+  pause?: string
+  play?: string
+}
+
+const {
+  heading,
+  questions,
+  interval = 4,
+  pause = 'Pause questions',
+  play = 'Play questions',
+  class: className,
+  ...attributes
+} = Astro.props
+
+const entries = await Promise.all(
+  questions.map(async (id) => {
+    const entry = await getEntry('questions', id)
+
+    if (!entry) {
+      throw new Error(`Questions: no question with the ID "${id}" in src/content/questions`)
+    }
+
+    return {
+      id: entry.id,
+      text: entry.data.text
+    }
+  })
+)
+---
+
+<section
+  class:list={['block-questions', className]}
+  aria-roledescription="carousel"
+  aria-label={heading}
+  data-questions
+  data-interval={interval * 1000}
+  {...attributes}
+>
+  <Separator label={heading} />
+
+  <div class="block-questions__carousel">
+    <div class="block-questions__slides">
+      {entries.map((question, index) => (
+        <div
+          class="block-questions__slide"
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${index + 1} of ${entries.length}`}
+          aria-hidden={index === 0 ? undefined : 'true'}
+          data-questions-slide
+          data-markdown="visible"
+        >
+          <p class="block-questions__text">{question.text}</p>
+        </div>
+      ))}
+    </div>
+
+    {entries.length > 1 && (
+      <div class="block-questions__controls">
+        <div class="block-questions__dots">
+          {entries.map((_entry, index) => (
+            <button
+              class="block-questions__dot"
+              type="button"
+              aria-label={`Show question ${index + 1}`}
+              aria-current={index === 0 ? 'true' : undefined}
+              data-questions-dot={index}
+            />
+          ))}
+        </div>
+
+        <button
+          class="block-questions__toggle"
+          type="button"
+          aria-label={pause}
+          data-pause={pause}
+          data-play={play}
+          data-questions-toggle
+        >
+          <svg class="block-questions__icon block-questions__icon--pause" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 1h3v10H2zM7 1h3v10H7z" />
+          </svg>
+
+          <svg class="block-questions__icon block-questions__icon--play" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 1l9 5-9 5z" />
+          </svg>
+        </button>
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-questions]').forEach((carousel) => {
+    const slides = [...carousel.querySelectorAll<HTMLElement>('[data-questions-slide]')]
+    const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-questions-dot]')]
+    const toggle = carousel.querySelector<HTMLButtonElement>('[data-questions-toggle]')
+    const interval = Number(carousel.dataset.interval)
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    let current = 0
+    let timer: number | undefined
+    let paused = false
+    let stopped = reducedMotion.matches
+    let startX: number | null = null
+
+    if (slides.length < 2 || !toggle) {
+      return
+    }
+
+    const show = (index: number) => {
+      current = (index + slides.length) % slides.length
+
+      slides.forEach((slide, slideIndex) => {
+        const active = slideIndex === current
+
+        slide.toggleAttribute('inert', !active)
+
+        if (active) {
+          slide.removeAttribute('aria-hidden')
+        } else {
+          slide.setAttribute('aria-hidden', 'true')
+        }
+      })
+
+      dots.forEach((dot, dotIndex) => {
+        if (dotIndex === current) {
+          dot.setAttribute('aria-current', 'true')
+        } else {
+          dot.removeAttribute('aria-current')
+        }
+      })
+    }
+
+    const stop = () => {
+      window.clearInterval(timer)
+      timer = undefined
+    }
+
+    const start = () => {
+      stop()
+
+      if (stopped || paused || document.hidden) {
+        return
+      }
+
+      timer = window.setInterval(() => show(current + 1), interval)
+    }
+
+    const pause = () => {
+      paused = true
+      stop()
+    }
+
+    const resume = () => {
+      paused = false
+      start()
+    }
+
+    const setStopped = (value: boolean) => {
+      stopped = value
+      toggle.dataset.stopped = String(value)
+      toggle.setAttribute('aria-label', (value ? toggle.dataset.play : toggle.dataset.pause) || '')
+    }
+
+    toggle.addEventListener('click', () => {
+      setStopped(!stopped)
+      resume()
+    })
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        show(index)
+        start()
+      })
+    })
+
+    carousel.addEventListener('mouseenter', pause)
+    carousel.addEventListener('mouseleave', resume)
+
+    carousel.addEventListener('focusin', pause)
+
+    carousel.addEventListener('focusout', (event) => {
+      if (!(event.relatedTarget instanceof Node && carousel.contains(event.relatedTarget))) {
+        resume()
+      }
+    })
+
+    carousel.addEventListener('keydown', (event) => {
+      if (!(event.target instanceof HTMLElement) || !event.target.matches('[data-questions-dot]')) {
+        return
+      }
+
+      const step = {
+        ArrowLeft: -1,
+        ArrowRight: 1
+      }[event.key]
+
+      if (step) {
+        event.preventDefault()
+        show(current + step)
+        dots[current].focus()
+      }
+    })
+
+    carousel.addEventListener('pointerdown', (event) => {
+      startX = event.clientX
+    })
+
+    carousel.addEventListener('pointerup', (event) => {
+      if (startX === null) {
+        return
+      }
+
+      const distance = event.clientX - startX
+
+      startX = null
+
+      if (Math.abs(distance) > 40) {
+        show(current + (distance < 0 ? 1 : -1))
+        start()
+      }
+    })
+
+    document.addEventListener('visibilitychange', start)
+    reducedMotion.addEventListener('change', () => {
+      setStopped(reducedMotion.matches)
+      start()
+    })
+
+    setStopped(stopped)
+    show(0)
+    start()
+  })
+</script>
+
+<style lang="scss">
+  .block-questions {
+    display: flex;
+    flex-direction: column;
+    gap: 11rem;
+    align-items: center;
+    width: 100%;
+    max-width: 116.1rem;
+    margin: -4rem auto -8rem;
+
+    @include down(sm) {
+      gap: 4rem;
+      margin: 0 auto -4rem;
+    }
+
+    &__carousel {
+      display: flex;
+      flex-direction: column;
+      gap: 2.6rem;
+      align-items: center;
+      width: 100%;
+      max-width: 57.4rem;
+      touch-action: pan-y;
+
+      @include down(sm) {
+        max-width: 34.3rem;
+      }
+    }
+
+    &__slides {
+      display: grid;
+      width: 100%;
+      border-top: 0.2rem solid var(--color-pink-light);
+      border-bottom: 0.2rem solid var(--color-pink-light);
+    }
+
+    &__slide {
+      display: flex;
+      grid-area: 1 / 1;
+      align-items: center;
+      justify-content: center;
+      padding: 7.4rem 1rem;
+      visibility: visible;
+      opacity: 1;
+      transition:
+        opacity 0.3s ease-in-out,
+        visibility 0.3s ease-in-out;
+
+      &[aria-hidden='true'] {
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &__text {
+      @extend %font-light;
+
+      max-width: 34.8rem;
+      margin: 0;
+      color: var(--color-black);
+      font-size: 2.2rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      text-align: center;
+      text-wrap: balance;
+
+      @include down(sm) {
+        font-size: 1.8rem;
+      }
+    }
+
+    &__controls {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &__dots {
+      display: flex;
+      justify-content: center;
+    }
+
+    &__toggle {
+      @extend %outline;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      padding: 0;
+      color: var(--color-pink-dark);
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+
+      &[data-stopped='true'] .block-questions__icon--pause,
+      &:not([data-stopped='true']) .block-questions__icon--play {
+        display: none;
+      }
+    }
+
+    &__icon {
+      width: 1rem;
+      height: 1rem;
+      fill: currentcolor;
+    }
+
+    &__dot {
+      @extend %outline;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+
+      &::before {
+        content: '';
+        width: 1rem;
+        height: 1rem;
+        border: 0.1rem solid var(--color-pink-dark);
+        border-radius: 50%;
+        transition: background-color 0.3s ease-in-out;
+
+        @include down(sm) {
+          width: 0.6rem;
+          height: 0.6rem;
+        }
+      }
+
+      &:hover::before,
+      &[aria-current='true']::before {
+        background-color: var(--color-pink-dark);
+      }
+    }
+  }
+</style>
