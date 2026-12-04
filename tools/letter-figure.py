@@ -1,276 +1,356 @@
-"""Generate the Da Vinci–style quadrant figure for the letter page and insert it.
+"""Draw the notebook-style quadrant sketch for the letter page.
 
-Usage: python3 -I davinci.py <letter index.html>
-Re-running replaces the figure between the marker comments.
+Usage:
+  python3 -I tools/letter-figure.py <letter index.html> [--only grow]   insert/replace the sketch
+  python3 -I tools/letter-figure.py --standalone out.html [--only grow] preview on a blank page
+
+Everything is drawn as ink: each line is a tapered, slightly wobbling filled
+ribbon, gone over twice, the way a quick pen sketch looks. The same person and
+the same flying machine appear in every quadrant; only their relation changes.
 """
 import math
 import random
 import re
 import sys
 
-rnd = random.Random(7)
 INK = '#4a3119'
-SANGUINE = '#8f3a22'
 
 
-def f(x):
-    return f'{x:.1f}'.rstrip('0').rstrip('.')
-
-
-def jitter(points, amt=1.2):
-    return [(x + rnd.uniform(-amt, amt), y + rnd.uniform(-amt, amt)) for x, y in points]
-
-
-def sketch(d, w=1.6, op=0.9, color=None, extra=''):
-    """A stroke drawn twice, slightly offset, like a quick pen line gone over again."""
-    c = f' stroke="{color}"' if color else ''
-    return (f'<path d="{d}" stroke-width="{w}" opacity="{op}"{c}{extra}/>'
-            f'<path d="{d}" stroke-width="{w * 0.55:.2f}" opacity="{op * 0.45:.2f}"{c} transform="translate(0.9 0.7)"{extra}/>')
-
-
-def hatch_lines(x0, y0, x1, y1, n, angle=-35, w=0.7, op=0.55):
-    """Short parallel hatching strokes inside a box."""
+# ------------------------------------------------------------------ pen
+def cr(pts, step=3.0):
+    """Catmull-Rom spline through pts, sampled roughly every `step` units."""
+    if len(pts) < 2:
+        return list(pts)
+    P = [pts[0]] + list(pts) + [pts[-1]]
     out = []
-    a = math.radians(angle)
-    for i in range(n):
-        t = (i + 0.5) / n
-        cx = x0 + (x1 - x0) * t + rnd.uniform(-1, 1)
-        cy = y0 + (y1 - y0) * rnd.uniform(0.2, 0.8)
-        L = (y1 - y0) * rnd.uniform(0.35, 0.6)
-        dx, dy = math.cos(a) * L / 2, math.sin(a) * L / 2
-        out.append(f'<path d="M{f(cx - dx)} {f(cy - dy)}L{f(cx + dx)} {f(cy + dy)}" stroke-width="{w}" opacity="{op}"/>')
-    return ''.join(out)
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        n = max(2, int(math.dist(p1, p2) / step))
+        for k in range(n):
+            t = k / n
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(
+                0.5 * (2 * p1[a] + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2
+                       + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t3) for a in (0, 1)))
+    out.append(tuple(pts[-1]))
+    return out
 
 
-# ---------------------------------------------------------------- Preserve: a rooted oak
-def oak():
-    p = []
-    # ground
-    p.append(sketch('M18 132 C 60 127 140 128 184 133', 1.3, 0.8))
-    p.append(hatch_lines(24, 134, 178, 142, 26, angle=-20, w=0.6, op=0.4))
-    # trunk contours
-    p.append(sketch('M93 132 C 96 112 91 96 96 76 C 98 66 97 58 99 50', 1.9))
-    p.append(sketch('M109 132 C 106 112 111 96 106 77 C 104 67 105 58 103 50', 1.9))
-    p.append(hatch_lines(95, 82, 107, 128, 9, angle=-60, w=0.6, op=0.6))
-    # boughs
-    for d in ['M97 84 C 84 70 70 64 52 60', 'M98 78 C 88 62 78 52 66 40',
-              'M105 80 C 118 66 134 60 152 58', 'M104 72 C 114 58 124 48 138 38',
-              'M101 56 C 99 42 101 32 100 20', 'M60 61 C 52 52 46 48 38 47',
-              'M146 58 C 156 50 162 48 170 48']:
-        p.append(sketch(d, 1.2, 0.85))
-    # leaves: small almond shapes clustered on the crown
-    centres = [(52, 60), (66, 40), (152, 58), (138, 38), (100, 20), (38, 47), (170, 48),
-               (82, 30), (120, 26), (60, 50), (144, 48), (118, 44), (84, 48), (100, 36)]
-    for cx, cy in centres:
-        for _ in range(7):
-            x = cx + rnd.uniform(-13, 13)
-            y = cy + rnd.uniform(-10, 9)
-            r = rnd.uniform(0, 360)
-            L = rnd.uniform(5, 8)
-            p.append(f'<path d="M0 0 Q {f(L / 2)} {f(-L / 3.2)} {f(L)} 0 Q {f(L / 2)} {f(L / 3.2)} 0 0 M0 0 L{f(L)} 0" '
-                     f'transform="translate({f(x)} {f(y)}) rotate({f(r)})" stroke-width="0.8" opacity="0.8"/>')
-    # roots
-    for d in ['M95 132 C 88 146 74 150 58 160', 'M107 132 C 116 146 130 150 146 162',
-              'M100 133 C 102 150 97 164 100 180', 'M74 152 C 66 160 62 168 52 172',
-              'M128 152 C 136 160 142 166 154 170', 'M99 160 C 92 168 88 172 80 176']:
-        p.append(sketch(d, 1.1, 0.75))
-    return p
+def num(v):
+    s = f'{v:.1f}'
+    return s[:-2] if s.endswith('.0') else s
 
 
-# ---------------------------------------------------------------- Develop: Vitruvian geometry
-def vitruvian():
-    p = []
-    p.append(sketch('M100 20 A 80 80 0 1 1 99.9 20 Z', 1.3, 0.8, SANGUINE))
-    p.append(sketch('M30 40 L 170 40 L 170 180 L 30 180 Z', 1.2, 0.75, SANGUINE))
-    # compass ticks on the circle
-    for k in range(24):
-        a = k / 24 * math.tau
-        x0, y0 = 100 + 80 * math.cos(a), 100 + 80 * math.sin(a)
-        x1, y1 = 100 + 84 * math.cos(a), 100 + 84 * math.sin(a)
-        p.append(f'<path d="M{f(x0)} {f(y0)}L{f(x1)} {f(y1)}" stroke="{SANGUINE}" stroke-width="0.7" opacity="0.6"/>')
-    # figure
-    p.append(sketch('M100 40 m -10 0 a 10 11 0 1 0 20 0 a 10 11 0 1 0 -20 0', 1.6, 0.9, SANGUINE))
-    p.append(sketch('M95 51 C 96 56 96 58 94 61 M105 51 C 104 56 104 58 106 61', 1.2, 0.8, SANGUINE))
-    p.append(sketch('M86 64 C 94 61 106 61 114 64 C 112 82 110 96 109 112 C 104 116 96 116 91 112 C 90 96 88 82 86 64 Z', 1.6, 0.9, SANGUINE))
-    p.append(hatch_lines(90, 70, 110, 110, 8, angle=-55, w=0.6, op=0.5).replace('/>', f' stroke="{SANGUINE}"/>'))
-    for d in ['M87 66 C 66 66 46 67 26 68', 'M113 66 C 134 66 154 67 174 68',   # arms level
-              'M87 65 C 70 54 52 42 38 30', 'M113 65 C 130 54 148 42 162 30',   # arms raised
-              'M93 113 C 94 140 95 160 96 180', 'M107 113 C 106 140 105 160 104 180',  # legs together
-              'M93 113 C 84 138 72 158 62 172', 'M107 113 C 116 138 128 158 138 172']:  # legs apart
-        p.append(sketch(d, 1.5, 0.85, SANGUINE))
-    for x, y in [(26, 68), (174, 68), (38, 30), (162, 30)]:
-        p.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="2.6" stroke="{SANGUINE}" stroke-width="1" opacity="0.8"/>')
-    return p
+class Pen:
+    def __init__(self, seed=1):
+        self.r = random.Random(seed)
+        self.paths = {}  # opacity -> list of path data
+
+    def _ribbon(self, pts, w, wob, start=0.55, end=0.12):
+        r = self.r
+        n = len(pts)
+        if n < 2:
+            return
+        # arc length
+        s = [0.0]
+        for a, b in zip(pts, pts[1:]):
+            s.append(s[-1] + math.dist(a, b))
+        total = s[-1] or 1.0
+        f1, f2 = r.uniform(0.025, 0.05), r.uniform(0.07, 0.13)
+        ph1, ph2, ph3 = r.uniform(0, 6.3), r.uniform(0, 6.3), r.uniform(0, 6.3)
+        left, right = [], []
+        for i, (x, y) in enumerate(pts):
+            a = pts[max(0, i - 1)]
+            b = pts[min(n - 1, i + 1)]
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            d = math.hypot(dx, dy) or 1.0
+            nx, ny = -dy / d, dx / d
+            t = s[i] / total
+            off = wob * (0.65 * math.sin(s[i] * f1 + ph1) + 0.35 * math.sin(s[i] * f2 + ph2))
+            # pressure: lands firmly, lightens, lifts off to a hair
+            rise = min(1.0, start + (1 - start) * (t / 0.12)) if t < 0.12 else 1.0
+            fall = min(1.0, end + (1 - end) * ((1 - t) / 0.3) ** 0.8) if t > 0.7 else 1.0
+            press = rise * fall * (1 + 0.22 * math.sin(s[i] * 0.09 + ph3))
+            h = max(0.12, w * press / 2)
+            cx, cy = x + nx * off, y + ny * off
+            left.append((cx + nx * h, cy + ny * h))
+            right.append((cx - nx * h, cy - ny * h))
+        poly = left + right[::-1]
+        return 'M' + 'L'.join(f'{num(x)} {num(y)}' for x, y in poly) + 'Z'
+
+    def stroke(self, pts, w=1.6, op=0.85, wob=0.7, dense=True, **kw):
+        d = self._ribbon(cr(pts) if dense else pts, w, wob, **kw)
+        if d:
+            self.paths.setdefault(round(op, 2), []).append(d)
+
+    def line(self, pts, w=1.6, op=0.85, wob=0.8):
+        """A contour: one firm pass, one lighter searching pass beside it."""
+        r = self.r
+        self.stroke(pts, w, op, wob)
+        j = [(x + r.uniform(-1.3, 1.3), y + r.uniform(-1.3, 1.3)) for x, y in pts]
+        self.stroke(j, w * 0.55, op * 0.5, wob * 1.4)
+
+    def faint(self, pts, w=0.8, op=0.3):
+        self.stroke(pts, w, op, 0.5)
+
+    def hatch(self, pts, ang, length, spacing=4.2, w=0.75, op=0.5, vary=0.35):
+        """Leonardo-style parallel shading strokes springing from a contour."""
+        r = self.r
+        dense = cr(pts, 1.5)
+        acc, last, gap = 0.0, dense[0], spacing
+        for p in dense[1:]:
+            acc += math.dist(last, p)
+            last = p
+            if acc >= gap:
+                acc, gap = 0.0, spacing * r.uniform(0.7, 1.3)
+                L = length * r.uniform(1 - vary, 1 + vary)
+                a = math.radians(ang + r.uniform(-7, 7))
+                q = (p[0] + math.cos(a) * L, p[1] + math.sin(a) * L)
+                self.stroke([p, q], w, op, 0.25, start=0.9, end=0.1)
+
+    def svg(self):
+        return ''.join(f'<path opacity="{op}" d="{"".join(ds)}"/>' for op, ds in sorted(self.paths.items()))
 
 
-# ---------------------------------------------------------------- Transcend: an ornithopter wing
-def wing():
-    p = []
-    spar = 'M14 70 C 58 50 118 40 188 46'
-    p.append(sketch(spar, 2.4, 0.9))
-    joint = (40, 62)
-    trail = [(22, 92), (44, 134), (78, 160), (116, 160), (150, 138), (176, 104), (188, 50)]
-    tops = [(26, 66), (36, 62), (50, 58), (68, 54), (94, 50), (130, 46), (188, 46)]
-    for (tx, ty), (bx, by) in zip(tops, trail):
-        p.append(sketch(f'M{f(tx)} {f(ty)} C {f(tx + (bx - tx) * 0.3)} {f(ty + (by - ty) * 0.4)} {f(bx - 4)} {f(by - 10)} {f(bx)} {f(by)}', 1.2, 0.85))
-    for (x0, y0), (x1, y1) in zip(trail, trail[1:]):
-        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-        nx, ny = -(y1 - y0), (x1 - x0)
-        n = math.hypot(nx, ny)
-        cx, cy = mx - nx / n * 9, my - ny / n * 9
-        p.append(sketch(f'M{f(x0)} {f(y0)} Q {f(cx)} {f(cy)} {f(x1)} {f(y1)}', 1.1, 0.8))
-    # membrane hatching, clipped to the wing outline
-    outline = 'M14 70 C 58 50 118 40 188 46 L 176 104 L 150 138 L 116 160 L 78 160 L 44 134 L 22 92 Z'
-    p.append(f'<clipPath id="dv-wing-clip"><path d="{outline}"/></clipPath>')
-    lines = []
-    for i in range(38):
-        x = 10 + i * 5.2
-        lines.append(f'<path d="M{f(x)} 40 L {f(x - 40)} 170" stroke-width="0.55" opacity="0.4"/>')
-    p.append(f'<g clip-path="url(#dv-wing-clip)">{"".join(lines)}</g>')
-    # hinge and pulley
-    p.append(f'<circle cx="{joint[0]}" cy="{joint[1]}" r="5" stroke-width="1.3" opacity="0.9"/>')
-    p.append(f'<circle cx="{joint[0]}" cy="{joint[1]}" r="1.6" stroke-width="1" opacity="0.9"/>')
-    p.append(sketch('M14 70 C 8 74 6 80 8 86', 1.2, 0.8))
-    return p
+# ------------------------------------------------------------------ the person
+def mirror(pts, cx):
+    return [(2 * cx - x, y) for x, y in pts]
 
 
-def emblem(name, parts, color=INK, label=''):
-    return (f'<svg class="dv-emblem dv-emblem--{name}" viewBox="0 0 200 190" aria-hidden="true" focusable="false">'
-            f'<g fill="none" stroke="{color}" stroke-linecap="round" stroke-linejoin="round" filter="url(#dv-rough)">'
-            + ''.join(parts) + '</g></svg>')
+def limb(pen, a, b, ha, hb, bulge=1.25, at=0.38, shade=None, w=1.5):
+    """Two contours around a bone from a to b; optional hatching on the shadow side."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    d = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / d, dx / d
+    m = (a[0] + dx * at, a[1] + dy * at)
+    hm = max(ha, hb) * bulge
+    sides = []
+    for sgn in (1, -1):
+        c = [(a[0] + nx * ha * sgn, a[1] + ny * ha * sgn), (m[0] + nx * hm * sgn, m[1] + ny * hm * sgn),
+             (b[0] + nx * hb * sgn, b[1] + ny * hb * sgn)]
+        pen.line(c, w)
+        sides.append(c)
+    if shade:
+        # shade the contour that lies further to the viewer's right
+        c = max(sides, key=lambda s: s[1][0])
+        pen.hatch(c, shade[0], shade[1], spacing=3.4, op=0.42)
 
 
-# ---------------------------------------------------------------- the sheet: axes, guides, notes
-def sheet_svg():
-    s = []
-    s.append('<defs>'
-             '<filter id="dv-rough" x="-5%" y="-5%" width="110%" height="110%">'
-             '<feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="n"/>'
-             '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>'
-             '</defs>')
-    g = [f'<g fill="none" stroke="{INK}" stroke-linecap="round" stroke-linejoin="round" filter="url(#dv-rough)">']
-    # faint construction: ruled lines and a great circle about the crossing
-    for y in range(80, 900, 52):
-        g.append(f'<path d="M60 {y + rnd.uniform(-1, 1):.1f} L 970 {y + rnd.uniform(-1, 1):.1f}" stroke-width="0.5" opacity="0.07"/>')
-    g.append('<path d="M530 130 A 340 340 0 1 1 529.9 130" stroke-width="0.8" opacity="0.13" stroke-dasharray="2 7"/>')
-    g.append('<path d="M530 70 L 530 890 M 95 470 L 965 470" stroke-width="0.8" opacity="0.12"/>')
-    # quadrant dividers, dashed, as if laid in with a straightedge
-    g.append(sketch('M530 40 L 530 892', 1.1, 0.45, extra=' stroke-dasharray="9 8"'))
-    g.append(sketch('M92 470 L 968 470', 1.1, 0.45, extra=' stroke-dasharray="9 8"'))
-    # axes with arrowheads
-    g.append(sketch('M92 900 L 92 34', 2.2, 0.9))
-    g.append(sketch('M80 58 L 92 30 L 104 58', 2, 0.9))
-    g.append(sketch('M92 900 L 972 900', 2.2, 0.9))
-    g.append(sketch('M948 888 L 976 900 L 948 912', 2, 0.9))
-    # ticks
-    for t in range(1, 9):
-        x = 92 + t * 104
-        g.append(f'<path d="M{x} 894 L {x} 906" stroke-width="1" opacity="0.6"/>')
-        y = 900 - t * 104
-        g.append(f'<path d="M86 {y} L 98 {y}" stroke-width="1" opacity="0.6"/>')
-    # small cross-hatched lozenge where the axes meet
-    g.append('<path d="M92 900 m -7 0 l 7 -7 l 7 7 l -7 7 z" stroke-width="1.2" opacity="0.8"/>')
-    g.append('</g>')
-    # mirror-written marginal note, as in Leonardo's notebooks (decorative)
-    g.append(f'<text x="-500" y="600" transform="scale(-1 1)" fill="{INK}" opacity="0.32" '
-             'font-family="var(--font-primary)" font-style="italic" font-size="21">'
-             'l’uomo è un’opera non finita</text>')
-    s.extend(g)
-    return ('<svg class="dv-sheet__drawing" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
-            + ''.join(s) + '</svg>')
+def person(pen, J, s=1.0, shade=True):
+    """Draw a figure from joint positions J (front view)."""
+    hx, hy = J['head']
+    hr = 13 * s
+    # head: an egg, gone round twice, with the faint cross artists use to place the face
+    tilt = J.get('tilt', 0.0)
+    oval = []
+    for k in range(0, 13):
+        a = k / 12 * math.tau - math.pi / 2
+        x, y = math.cos(a) * hr * 0.82, math.sin(a) * hr * (1.12 if math.sin(a) > 0 else 1.0)
+        oval.append((hx + x * math.cos(tilt) - y * math.sin(tilt), hy + x * math.sin(tilt) + y * math.cos(tilt)))
+    pen.line(oval, 1.5 * s ** 0.5)
+    pen.faint([(hx - math.sin(tilt) * -hr, hy - hr * 0.95), (hx + math.sin(tilt) * -hr, hy + hr * 1.05)])
+    pen.faint([(hx - hr * 0.72, hy + hr * 0.08), (hx + hr * 0.72, hy + hr * 0.02)])
+    if shade:
+        pen.hatch([(hx + hr * 0.25, hy - hr * 0.8), (hx + hr * 0.8, hy), (hx + hr * 0.4, hy + hr * 0.95)], 215, hr * 0.7, 3.0, op=0.4)
+    for k in range(7):
+        a = -math.pi / 2 + (k - 3) * 0.26 + tilt
+        pen.stroke([(hx + math.cos(a) * hr * 0.8, hy + math.sin(a) * hr * 0.98), (hx + math.cos(a - 0.5) * hr * 1.18, hy + math.sin(a - 0.5) * hr * 1.12)], 0.9, 0.55, 0.3)
+    nk = J['neck']
+    sl, sr, hl, hpr = J['shl'], J['shr'], J['hipl'], J['hipr']
+    # neck and shoulders
+    pen.line([(nk[0] - 5 * s, nk[1] - 6 * s), (nk[0] - 6 * s, nk[1] + 2 * s), sl], 1.4)
+    pen.line([(nk[0] + 5 * s, nk[1] - 6 * s), (nk[0] + 6 * s, nk[1] + 2 * s), sr], 1.4)
+    # torso
+    wl = J.get('waistl', ((sl[0] + hl[0]) / 2 + 5 * s, (sl[1] + hl[1]) / 2 + 8 * s))
+    wr = J.get('waistr', ((sr[0] + hpr[0]) / 2 - 5 * s, (sr[1] + hpr[1]) / 2 + 8 * s))
+    left = [(sl[0] + 2 * s, sl[1] + 6 * s), (sl[0] + 4 * s, sl[1] + 20 * s), wl, hl]
+    right = [(sr[0] - 2 * s, sr[1] + 6 * s), (sr[0] - 4 * s, sr[1] + 20 * s), wr, hpr]
+    pen.line(left, 1.6)
+    pen.line(right, 1.6)
+    cx, cy = (hl[0] + hpr[0]) / 2, (hl[1] + hpr[1]) / 2
+    pen.line([hl, (cx, cy + 9 * s), hpr], 1.3)
+    # construction: centre line, chest, belly
+    pen.faint([(nk[0], nk[1] + 4 * s), ((wl[0] + wr[0]) / 2, (wl[1] + wr[1]) / 2), (cx, cy + 6 * s)])
+    pen.stroke([(sl[0] + 7 * s, sl[1] + 21 * s), (nk[0] - 2 * s, sl[1] + 25 * s)], 0.9, 0.5)
+    pen.stroke([(nk[0] + 2 * s, sr[1] + 25 * s), (sr[0] - 7 * s, sr[1] + 21 * s)], 0.9, 0.5)
+    if shade:
+        pen.hatch(right, 215, 11 * s, 3.2, op=0.42)
+    # arms
+    sh = (215, 7 * s) if shade else None
+    for side in ('l', 'r'):
+        S, E, W = J['sh' + side], J['el' + side], J['wr' + side]
+        limb(pen, S, E, 7.6 * s, 5.4 * s, 1.12, shade=sh if side == 'r' else None)
+        limb(pen, E, W, 5.2 * s, 3.4 * s, 1.25)
+        # hand: a small closed fist/mitten
+        dx, dy = W[0] - E[0], W[1] - E[1]
+        d = math.hypot(dx, dy) or 1
+        ux, uy = dx / d, dy / d
+        tip = (W[0] + ux * 9 * s, W[1] + uy * 9 * s)
+        pen.line([(W[0] - uy * 3 * s, W[1] + ux * 3 * s), (tip[0] - uy * 3.5 * s, tip[1] + ux * 3.5 * s), tip,
+                  (tip[0] + uy * 3.5 * s, tip[1] - ux * 3.5 * s), (W[0] + uy * 3 * s, W[1] - ux * 3 * s)], 1.1)
+    # legs
+    for side in ('l', 'r'):
+        H = J['hip' + side]
+        K, A, T = J['kn' + side], J['an' + side], J['toe' + side]
+        top = ((H[0] * 0.6 + cx * 0.4), H[1] + 4 * s)
+        limb(pen, top, K, 11 * s, 6.6 * s, 1.06, 0.3, shade=(215, 10 * s) if shade and side == 'r' else None, w=1.6)
+        limb(pen, K, A, 6.4 * s, 3.4 * s, 1.35, 0.3, shade=(215, 6 * s) if shade and side == 'r' else None)
+        pen.line([(A[0] - 3 * s, A[1]), (T[0], T[1]), (A[0] + 3.5 * s, A[1] + 2 * s)], 1.2)
+
+
+# ------------------------------------------------------------------ the machine
+def wing(pen, S, W, tips, inner, attach, flip=None, shade=True, w=1.0):
+    """One of Leonardo's bat wings: a spar from the shoulder S out to a wrist W,
+    fingers fanning to `tips`, an inner rib to `inner`, skin scalloped between."""
+    f = (lambda pts: mirror(pts, flip)) if flip is not None else (lambda pts: pts)
+    # leading spar, drawn heavier
+    lead = [S, ((S[0] + W[0]) / 2, (S[1] + W[1]) / 2 - 5), W, ((W[0] + tips[0][0]) / 2, (W[1] + tips[0][1]) / 2 - 4), tips[0]]
+    pen.line(f(lead), 2.2 * w, 0.9)
+    # fingers
+    for t in tips[1:]:
+        mid = ((W[0] + t[0]) / 2 - 3, (W[1] + t[1]) / 2 - 3)
+        pen.line(f([W, mid, t]), 1.3 * w)
+    el = inner[0]
+    pen.line(f([el, ((el[0] + inner[1][0]) / 2 + 3, (el[1] + inner[1][1]) / 2), inner[1]]), 1.2 * w)
+    # skin: scallops sagging toward the wrist
+    edge = tips + [inner[1], attach]
+    for a, b in zip(edge, edge[1:]):
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        px, py = W[0] - mx, W[1] - my
+        d = math.hypot(px, py) or 1
+        sag = math.dist(a, b) * 0.17
+        pen.line(f([a, (mx + px / d * sag, my + py / d * sag), b]), 1.0 * w, 0.75)
+    # joint, lashings
+    wx, wy = f([W])[0]
+    ring = [(wx + math.cos(k / 8 * math.tau) * 4.2, wy + math.sin(k / 8 * math.tau) * 4.2) for k in range(9)]
+    pen.line(ring, 1.0 * w)
+    if shade:
+        for t in tips[1:]:
+            pen.hatch(f([W, ((W[0] + t[0]) / 2 - 3, (W[1] + t[1]) / 2 - 3), t]), 38, 12, 4.4, 0.6, 0.33)
+        pen.hatch(f(lead), 62, 8, 4.4, 0.6, 0.3)
+
+
+# ------------------------------------------------------------------ the four studies (each in a 440 x 330 box)
+def study_grow(seed=11):
+    """More for people, more for machines: the person wears the wings and leaves the ground."""
+    pen = Pen(seed)
+    cx = 220
+    J = {
+        'head': (cx + 1, 54), 'tilt': -0.07, 'neck': (cx, 76),
+        'shl': (188, 91), 'shr': (252, 91),
+        'ell': (160, 83), 'wrl': (135, 70), 'elr': (280, 83), 'wrr': (305, 70),
+        'waistl': (205, 138), 'waistr': (235, 138),
+        'hipl': (201, 162), 'hipr': (239, 162),
+        'knl': (206, 215), 'anl': (203, 265), 'toel': (197, 284),
+        'knr': (245, 207), 'anr': (238, 255), 'toer': (242, 274),
+    }
+    S, W = (205, 88), (120, 46)
+    tips = [(28, 36), (16, 96), (42, 150), (90, 184)]
+    inner = ((172, 71), (142, 200))
+    attach = (203, 152)
+    wing(pen, S, W, tips, inner, attach)
+    wing(pen, S, W, tips, inner, attach, flip=cx)
+    # grips: a strut down from each spar to a bar in the hand
+    for fl in (None, cx):
+        g = (lambda pts: mirror(pts, fl)) if fl else (lambda pts: pts)
+        pen.line(g([(140, 56), (133, 70)]), 1.1)
+        pen.line(g([(124, 66), (140, 75)]), 1.5)
+    person(pen, J)
+    # harness: straps crossing the chest, cords from the hands to the wing wrists
+    pen.stroke([(193, 97), (220, 122), (237, 142)], 1.0, 0.6)
+    pen.stroke([(247, 97), (220, 122), (203, 142)], 1.0, 0.6)
+    pen.stroke([(204, 145), (220, 148), (236, 145)], 1.1, 0.65)
+    # the ground falling away: a broken line, the figure's shadow, a few marks of rising air
+    pen.line([(112, 318), (180, 315), (262, 317), (330, 314)], 1.2, 0.7)
+    pen.hatch([(170, 319), (220, 321), (274, 319)], 28, 14, 3.2, 0.7, 0.4)
+    for x, y, L in [(150, 300, 15), (166, 282, 11), (288, 298, 14), (274, 280, 10)]:
+        pen.stroke([(x, y), (x + 1, y - L)], 0.8, 0.4, 0.3)
+    return pen.svg()
+
+
+STUDIES = {'grow': study_grow}
+
+
+# ------------------------------------------------------------------ the sheet
+W_, H_ = 1000, 960
+CX, CY = 500, 480
+BOX = {'protect': (36, 26), 'grow': (528, 26), 'handover': (528, 506), 'neither': (36, 506)}
+
+
+def axes(seed=5):
+    pen = Pen(seed)
+    # two long freehand strokes that overshoot, crossing in the middle
+    pen.line([(CX + 2, H_ - 6), (CX - 2, CY + 150), (CX + 1, CY - 140), (CX - 1, 22)], 2.0, 0.85, 1.1)
+    pen.line([(8, CY + 2), (CX - 180, CY - 2), (CX + 170, CY + 2), (W_ - 14, CY - 1)], 2.0, 0.85, 1.1)
+    # arrowheads on the "more" ends
+    pen.line([(CX - 11, 46), (CX - 1, 20), (CX + 10, 45)], 1.6)
+    pen.line([(W_ - 40, CY - 11), (W_ - 13, CY - 1), (W_ - 41, CY + 10)], 1.6)
+    # a little hatched knot where they cross
+    pen.hatch([(CX - 9, CY - 9), (CX + 9, CY + 9)], 150, 9, 2.6, 0.7, 0.4)
+    return pen.svg()
 
 
 CSS = """
-.dv-figure{margin:5rem auto 4.5rem;max-width:72rem}
-.dv-sheet{position:relative;aspect-ratio:1/1;color:#3f2a14;border-radius:.3rem;
-  background-color:#f1e3c1;
-  background-image:
-    radial-gradient(ellipse 70% 60% at 52% 46%,rgba(255,250,232,.75),rgba(255,250,232,0) 70%),
-    radial-gradient(ellipse 30% 22% at 12% 88%,rgba(150,98,40,.16),rgba(150,98,40,0) 100%),
-    radial-gradient(ellipse 26% 20% at 90% 8%,rgba(150,98,40,.14),rgba(150,98,40,0) 100%),
-    radial-gradient(ellipse 18% 12% at 78% 72%,rgba(150,98,40,.07),rgba(150,98,40,0) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
-  box-shadow:inset 0 0 3.5rem rgba(112,72,26,.33),inset 0 0 .6rem rgba(112,72,26,.35),0 .6rem 2.4rem rgba(60,40,15,.12)}
-.dv-sheet__drawing{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.dv-grid{position:absolute;left:9.2%;right:3.2%;top:3.4%;bottom:10%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-.dv-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.2rem 2rem;gap:.2rem}
-.dv-emblem{width:min(17rem,62%);height:auto;margin-bottom:1rem}
-.dv-cell p{margin:0!important;font-family:var(--font-primary)!important;color:inherit}
-.letter-figure .dv-kicker{font-family:var(--font-secondary)!important;font-size:1.25rem!important;letter-spacing:.22em;text-transform:lowercase;color:#6a4a28;line-height:1.3!important}
-.letter-figure .dv-name{font-size:2.1rem!important;font-style:italic;line-height:1.15!important;margin:.15rem 0 .5rem!important}
-.letter-figure .dv-line{font-size:1.4rem!important;line-height:1.35!important;max-width:24rem;color:#4e351c}
-.dv-cell--develop{color:#7a2e18}
-.dv-cell--develop .dv-kicker,.dv-cell--develop .dv-line{color:#7a2e18}
-.dv-cell--title{justify-content:flex-end;align-items:flex-start;text-align:left;padding-bottom:3rem}
-.letter-figure .dv-title{font-size:2.3rem!important;font-style:italic;line-height:1.15!important;max-width:16rem}
-.letter-figure .dv-title-note{font-size:1.25rem!important;line-height:1.35!important;color:#6a4a28;max-width:22rem;margin-top:.8rem!important}
-.letter-figure .dv-axis{margin:0!important;position:absolute;font-family:var(--font-secondary);font-size:1.3rem!important;letter-spacing:.2em;text-transform:lowercase;color:#4a3119;white-space:nowrap;line-height:1}
-.letter-figure .dv-axis small{font-family:var(--font-primary);font-style:italic;letter-spacing:0;text-transform:none;font-size:1.25rem!important;color:#6a4a28}
-.dv-axis--x{left:9.2%;right:3.2%;bottom:3.2%;display:flex;justify-content:space-between;align-items:baseline}
-.dv-axis--y{left:4.6%;top:3.4%;bottom:10%;width:0;display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center}
-.dv-axis--y span,.dv-axis--y small{writing-mode:vertical-rl;transform:rotate(180deg)}
-.letter-figure figcaption{margin-top:1.6rem;text-align:center;font-family:var(--font-text);font-size:1.35rem;line-height:1.45;color:var(--color-gray);text-wrap:balance}
-@media (width < 640px){
-  .dv-figure{margin:3.5rem -1rem 3rem}
-  .dv-sheet{aspect-ratio:4/5.4}
-  .dv-grid{left:11%;right:2.5%;top:2.5%;bottom:8.5%}
-  .dv-cell{padding:.6rem .5rem}
-  .dv-emblem{width:min(9rem,70%);margin-bottom:.5rem}
-  .letter-figure .dv-kicker{font-size:.95rem!important;letter-spacing:.16em}
-  .letter-figure .dv-name{font-size:1.45rem!important;margin-bottom:.3rem!important}
-  .letter-figure .dv-line{font-size:1.12rem!important;line-height:1.3!important}
-  .dv-cell--title{padding-bottom:1.4rem}
-  .letter-figure .dv-title{font-size:1.55rem!important}
-  .letter-figure .dv-title-note{font-size:1rem!important}
-  .letter-figure .dv-axis{font-size:1rem!important;letter-spacing:.14em}
-  .letter-figure .dv-axis small{font-size:1rem!important}
-  .dv-axis--x{left:11%;right:2.5%;bottom:2.4%}
-  .dv-axis--y{left:5.6%;top:2.5%;bottom:8.5%}
-}
+@font-face{font-family:"La Belle Aurore";src:url(../fonts/la-belle-aurore.woff2) format("woff2");font-display:swap}
+.nb-sketch{position:relative;margin:4rem -9rem 4.5rem;color:#4a3119}
+.nb-sketch svg{display:block;width:100%;height:auto;overflow:visible;mix-blend-mode:multiply}
+.nb-sketch [class^="nb-"]{position:absolute;margin:0!important;font-family:"La Belle Aurore","Segoe Script","Bradley Hand",cursive!important;color:#4a3119;line-height:1.15!important;letter-spacing:0!important}
+.nb-sketch .nb-axis{font-size:1.9rem!important;opacity:.82;white-space:nowrap}
+.nb-sketch .nb-name{font-size:3rem!important;white-space:nowrap}
+.nb-sketch .nb-note{font-size:1.95rem!important;opacity:.9;max-width:27rem;line-height:1.2!important}
+@media (width < 900px){.nb-sketch{margin-inline:-1.2rem}}
 """
 
 
-def cell(kind, kicker, name, line, art):
-    return (f'<div class="dv-cell dv-cell--{kind}">{art}'
-            f'<p class="dv-kicker">{kicker}</p><p class="dv-name">{name}</p><p class="dv-line">{line}</p></div>')
+def label(cls, text, x, y, rot=0, anchor='left', extra=''):
+    """Absolutely placed handwriting; x/y are percentages of the sheet."""
+    tx = {'left': '0', 'center': '-50%', 'right': '-100%'}[anchor]
+    return (f'<p class="nb-{cls}" style="left:{x}%;top:{y}%;transform:translate({tx},0) rotate({rot}deg);{extra}">{text}</p>')
 
 
-def figure():
-    cells = [
-        cell('preserve', 'Preserve', 'Traditionalism',
-             'Human life is an inheritance, not a product to be optimized.', emblem('oak', oak())),
-        cell('develop', 'Develop', 'New Humanism',
-             'Humanity is an unfinished project.', emblem('vitruvian', vitruvian(), SANGUINE)),
-        '<div class="dv-cell dv-cell--title"><p class="dv-title">Three visions of civilization</p>'
-        '<p class="dv-title-note">Each manifesto distilled from the writings of its tradition.</p></div>',
-        cell('transcend', 'Transcend', 'Posthuman acceleration',
-             'Flourishing matters more than its biological carrier.', emblem('wing', wing())),
+def figure(only=None):
+    g = [axes()]
+    for name, fn in STUDIES.items():
+        if only and name not in only:
+            continue
+        x, y = BOX[name]
+        g.append(f'<g transform="translate({x} {y})">{fn()}</g>')
+    svg = (f'<svg viewBox="0 0 {W_} {H_}" aria-hidden="true" focusable="false"><g fill="{INK}">' + ''.join(g) + '</g></svg>')
+    labels = [
+        label('axis', 'more ambition for people', 51.6, 0.4, -2),
+        label('axis', 'less', 51.8, 96, 1.5),
+        label('axis', 'more ambition for machines', 99.5, 51, -1.5, 'right'),
+        label('axis', 'less', 1.2, 51, 2),
     ]
-    return (
-        '<!-- davinci-figure:start -->'
-        f'<style>{CSS}</style>'
-        '<figure class="dv-figure letter-figure" aria-labelledby="dv-caption">'
-        '<div class="dv-sheet">' + sheet_svg() +
-        '<div class="dv-grid">' + ''.join(cells) + '</div>'
-        '<p class="dv-axis dv-axis--x"><small>lower</small><span>Technological ambition</span><small>higher</small></p>'
-        '<p class="dv-axis dv-axis--y"><small>lower</small><span>Human ambition</span><small>higher</small></p>'
-        '</div>'
-        '<figcaption id="dv-caption">Traditionalism holds human ambition high and technological ambition low; '
-        'posthuman acceleration reverses them; New Humanism holds both high.</figcaption>'
-        '</figure>'
-        '<!-- davinci-figure:end -->'
-    )
+    if not only or 'grow' in only:
+        labels += [label('name', 'Grow people', 76, 37.2, -2.5, 'center'),
+                   label('note', 'use machines to make people more capable', 76, 42.2, -1.5, 'center', 'text-align:center;width:27rem')]
+    return ('<!-- notebook-sketch:start -->'
+            f'<style>{CSS}</style>'
+            '<figure class="nb-sketch" role="group" aria-label="Three views of the future, drawn on two crossing lines: '
+            'ambition for people, from less to more, and ambition for machines, from less to more.">'
+            + svg + ''.join(labels) + '</figure><!-- notebook-sketch:end -->')
 
 
-def main(path):
+def main(argv):
+    only = None
+    if '--only' in argv:
+        i = argv.index('--only')
+        only = argv[i + 1].split(',')
+        del argv[i:i + 2]
+    if argv[1] == '--standalone':
+        open(argv[2], 'w', encoding='utf-8').write(
+            '<!doctype html><meta charset="utf-8"><body style="background:#fffceb;margin:40px auto;max-width:900px;font-size:10px">'
+            + figure(only).replace('../fonts/', 'fonts/'))
+        return
+    path = argv[1]
     h = open(path, encoding='utf-8').read()
-    h = re.sub(r'<!-- davinci-figure:start -->.*?<!-- davinci-figure:end -->', '', h, flags=re.S)
-    essay = h.index('id="essay"')
-    hr = h.index('<hr/>', essay)
-    h = h[:hr] + figure() + h[hr:]
+    h = re.sub(r'<!-- notebook-sketch:start -->.*?<!-- notebook-sketch:end -->', '', h, flags=re.S)
+    hr = h.index('<hr/>', h.index('id="essay"'))
+    h = h[:hr] + figure(only) + h[hr:]
     open(path, 'w', encoding='utf-8').write(h)
-    print('inserted at', hr)
+    print('inserted', len(figure(only)), 'bytes')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv)
