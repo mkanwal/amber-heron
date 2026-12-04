@@ -1,3 +1,5 @@
+import { withBase } from './utils/base'
+
 interface FooterConfig {
   name: string
   definition?: {
@@ -30,27 +32,27 @@ export const footer: FooterConfig = {
   navigation: [
     {
       label: 'Home',
-      href: '/'
+      href: withBase('/')
     },
     {
       label: 'About',
-      href: '/#about'
+      href: withBase('/#about')
     },
     {
       label: 'Florens Review',
-      href: '/florens-review/'
+      href: withBase('/florens-review/')
     },
     {
       label: 'Artifacts',
-      href: '/artifacts/'
+      href: withBase('/artifacts/')
     },
     {
       label: 'Cookie Policy',
-      href: '/cookie-policy/'
+      href: withBase('/cookie-policy/')
     },
     {
       label: 'Privacy Policy',
-      href: '/privacy-policy/'
+      href: withBase('/privacy-policy/')
     }
   ],
   social: [

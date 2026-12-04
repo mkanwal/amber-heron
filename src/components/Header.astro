@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/base'
 import Wordmark from '../assets/images/wordmark.svg'
 import Menu from '../assets/icons/menu.svg'
 import Close from '../assets/icons/close.svg'
@@ -22,7 +23,7 @@ const currentFor = (href: string) => (href === path ? 'page' : undefined)
 
 <header class="component-header" data-header>
   <div class="component-header__bar -wrapper">
-    <a class="component-header__logo" href="/" aria-label={`${name}, homepage`}>
+    <a class="component-header__logo" href={withBase('/')} aria-label={`${name}, homepage`}>
       <Wordmark class="component-header__mark" aria-hidden="true" />
 
       {definition && (

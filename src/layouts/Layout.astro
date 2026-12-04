@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/base'
 import type { ComponentProps } from 'astro/types'
 import Analytics from '../components/meta/Analytics.astro'
 import SEO from '../components/meta/SEO.astro'
@@ -22,15 +23,15 @@ const { header = true, footer = true, ...seo } = Astro.props
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <Analytics />
-    <link rel="preload" href="/fonts/CMGraded10-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/CMGraded10-Slanted.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/CMGraded12-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preload" href={withBase('/fonts/CMGraded10-Regular.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={withBase('/fonts/CMGraded10-Slanted.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={withBase('/fonts/CMGraded12-Regular.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href={withBase('/favicon-96x96.png')} sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="shortcut icon" href={withBase('/favicon.ico')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
     <meta name="apple-mobile-web-app-title" content="Florens" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
     <meta name="generator" content={Astro.generator} />
     <SEO {...seo} />
     <Sitemap />

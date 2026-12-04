@@ -12,6 +12,8 @@ const { SITE_URL, SITE_INDEXING } = loadEnv(process.env.NODE_ENV ?? 'development
 // https://astro.build/config
 export default defineConfig({
   site: SITE_URL,
+  // Set when publishing to GitHub Pages, where the site lives under /<repo>/.
+  base: process.env.BASE_PATH || undefined,
   trailingSlash: 'always',
   build: {
     inlineStylesheets: 'always'

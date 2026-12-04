@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/base'
 import Logo from '../assets/images/logo.svg'
 import LinkedIn from '../assets/icons/linkedin.svg'
 import YouTube from '../assets/icons/youtube.svg'
@@ -41,7 +42,7 @@ const year = new Date().getFullYear()
 
 <footer class="component-footer">
   <div class="component-footer__inner -wrapper">
-    <a class="component-footer__logo" href="/" aria-label={`${name}, homepage`}>
+    <a class="component-footer__logo" href={withBase('/')} aria-label={`${name}, homepage`}>
       <Logo class="component-footer__mark" aria-hidden="true" />
 
       {definition && (

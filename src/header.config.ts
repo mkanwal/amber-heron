@@ -1,3 +1,5 @@
+import { withBase } from './utils/base'
+
 interface HeaderLink {
   label: string
   href: string
@@ -24,45 +26,45 @@ export const header: HeaderConfig = {
   navigation: [
     {
       label: 'Home',
-      href: '/',
+      href: withBase('/'),
       sections: [
         {
           label: 'Introduction',
-          href: '/#intro'
+          href: withBase('/#intro')
         },
         {
           label: 'I . Team',
-          href: '/#team'
+          href: withBase('/#team')
         },
         {
           label: 'II . About',
-          href: '/#about'
+          href: withBase('/#about')
         },
         {
           label: 'III . Work',
-          href: '/#work'
+          href: withBase('/#work')
         },
         {
           label: 'IV . Questions',
-          href: '/#questions'
+          href: withBase('/#questions')
         },
         {
           label: 'V . Contact',
-          href: '/#contact'
+          href: withBase('/#contact')
         }
       ]
     },
     {
       label: 'About',
-      href: '/#about'
+      href: withBase('/#about')
     },
     {
       label: 'Artifacts',
-      href: '/artifacts/'
+      href: withBase('/artifacts/')
     },
     {
       label: 'Florens Review',
-      href: '/florens-review/'
+      href: withBase('/florens-review/')
     }
   ]
 }

@@ -1,5 +1,6 @@
 ---
+import { withBase } from '../../utils/base'
 import { SITE_INDEXING } from 'astro:env/server'
 ---
 
-{SITE_INDEXING && <link rel="sitemap" href="/sitemap.xml" />}
+{SITE_INDEXING && <link rel="sitemap" href={withBase('/sitemap.xml')} />}
